@@ -1,0 +1,3034 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>WanderS25 • Malaysia & Thailand '26</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            sand: {
+              50: '#FAF8F5',
+              100: '#F3EFEA',
+              200: '#E5DDD3',
+              300: '#D2C4B4',
+              800: '#29241E',
+              900: '#1A1612',
+            },
+            jungle: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+            terracotta: {
+              50: '#FFF5F2',
+              100: '#FFE4DC',
+              400: '#F47A58',
+              500: '#E05A36',
+              600: '#C84623',
+            },
+            oled: {
+              bg: '#000000',
+              card: '#0D0E10',
+              elevated: '#16181C',
+              border: '#23262D',
+            }
+          },
+          boxShadow: {
+            'oneui': '0 10px 30px -8px rgba(15, 23, 42, 0.08)',
+            'oneui-dark': '0 10px 30px -8px rgba(0, 0, 0, 0.75)',
+            'nav': '0 16px 40px -10px rgba(0, 0, 0, 0.22)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet.js for Interactive Map & Idea Routes -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Samsung S25 Ultra 19.5:9 AMOLED & One UI Ergonomic Enhancements */
+    :root {
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overscroll-behavior-y: none;
+      scroll-behavior: smooth;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    /* Hide scrollbars cleanly for horizontal pill bars while preserving touch swipe */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 120Hz Smooth Micro-Animations */
+    .tap-scale {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.965);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Leaflet Pin Markers */
+    .custom-pin-wrapper {
+      background: transparent !important;
+      border: none !important;
+    }
+    .pin-dot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50% 50% 50% 4px;
+      transform: rotate(-45deg);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      border: 2.5px solid #ffffff;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .pin-dot span {
+      transform: rotate(45deg);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      color: #ffffff;
+    }
+    .pin-dot.route-active {
+      width: 40px;
+      height: 40px;
+      border-width: 3px;
+      z-index: 999 !important;
+    }
+
+    /* Leaflet Popup Styling */
+    .leaflet-popup-content-wrapper {
+      border-radius: 20px !important;
+      padding: 4px !important;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.22) !important;
+    }
+    .dark .leaflet-popup-content-wrapper,
+    .dark .leaflet-popup-tip {
+      background-color: #16181C !important;
+      color: #F3EFEA !important;
+      border: 1px solid #23262D;
+    }
+    .leaflet-popup-content {
+      margin: 12px 14px !important;
+      font-family: 'Inter', sans-serif !important;
+    }
+
+    /* Bottom Sheet Backdrop */
+    .sheet-backdrop {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body class="bg-sand-50 text-stone-900 dark:bg-oled-bg dark:text-stone-100 antialiased selection:bg-jungle-600 selection:text-white">
+
+  <!-- Main S25 Ultra Centered App Shell (Full width on mobile, sleek S25 Ultra 430px frame on desktop) -->
+  <div id="app-shell" class="mx-auto min-h-screen max-w-[460px] relative flex flex-col bg-sand-50 dark:bg-oled-bg shadow-2xl border-x border-sand-200/70 dark:border-oled-border">
+
+    <!-- STICKY TOP COMPACT HEADER -->
+    <header class="sticky top-0 z-30 bg-sand-50/90 dark:bg-oled-bg/90 backdrop-blur-xl border-b border-sand-200/80 dark:border-oled-border pt-[max(12px,env(safe-area-inset-top))] px-4 pb-3">
+      <!-- Top Row: Trip Switcher, Countdown Pill & OLED Dark Toggle -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-jungle-700 to-jungle-900 dark:from-jungle-600 dark:to-jungle-800 flex items-center justify-center text-white shadow-sm shrink-0">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <select id="trip-selector" onchange="switchTrip(this.value)" aria-label="Select Trip"
+                class="font-display font-extrabold text-[17px] tracking-tight bg-transparent text-stone-900 dark:text-white focus:outline-none truncate max-w-[195px] cursor-pointer">
+              </select>
+              <button onclick="openNewTripModal()" title="Create New Trip"
+                class="w-6 h-6 rounded-full bg-sand-200/80 dark:bg-oled-elevated flex items-center justify-center text-stone-700 dark:text-stone-300 tap-scale shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-mono text-stone-500 dark:text-stone-400">
+              <span id="trip-date-range">Dec 4 – Dec 18, 2026</span>
+              <span>•</span>
+              <span id="trip-countdown" class="text-terracotta-600 dark:text-terracotta-400 font-semibold">In 8 days</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Reset / Data Menu Button -->
+          <button onclick="openSettingsModal()" aria-label="Trip Data Options"
+            class="w-10 h-10 rounded-2xl bg-white dark:bg-oled-card border border-sand-200 dark:border-oled-border flex items-center justify-center text-stone-600 dark:text-stone-300 tap-scale">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
+          <!-- OLED Pitch-Black Toggle -->
+          <button onclick="toggleDarkMode()" aria-label="Toggle OLED Dark Mode"
+            class="w-10 h-10 rounded-2xl bg-white dark:bg-oled-card border border-sand-200 dark:border-oled-border flex items-center justify-center text-stone-700 dark:text-amber-400 tap-scale">
+            <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Destination Filter Pills -->
+      <div id="destination-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5">
+        <!-- Rendered dynamically -->
+      </div>
+    </header>
+
+    <!-- MAIN SCROLLABLE CONTENT VIEWPORT -->
+    <main id="main-content" class="flex-1 pb-28 px-4 pt-3 overflow-x-hidden">
+      <!-- Views injected here -->
+    </main>
+
+    <!-- FLOATING ERGONOMIC ONE-UI BOTTOM NAVIGATION BAR -->
+    <nav aria-label="Primary Navigation"
+      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 pointer-events-none">
+      <div class="pointer-events-auto bg-white/95 dark:bg-oled-elevated/95 backdrop-blur-xl border border-sand-200/90 dark:border-oled-border rounded-[28px] shadow-nav p-1.5 grid grid-cols-5 gap-1">
+        <button onclick="setActiveTab('itinerary')" data-tab="itinerary"
+          class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-[22px] min-h-[52px] tap-scale transition-all">
+          <i data-lucide="calendar-days" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold tracking-tight">Plan</span>
+        </button>
+        <button onclick="setActiveTab('map')" data-tab="map"
+          class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-[22px] min-h-[52px] tap-scale transition-all">
+          <i data-lucide="map-pinned" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold tracking-tight">Map & Routes</span>
+        </button>
+        <button onclick="setActiveTab('ideas')" data-tab="ideas"
+          class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-[22px] min-h-[52px] tap-scale transition-all">
+          <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold tracking-tight">Stays & Ideas</span>
+        </button>
+        <button onclick="setActiveTab('pack')" data-tab="pack"
+          class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-[22px] min-h-[52px] tap-scale transition-all">
+          <i data-lucide="luggage" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold tracking-tight">Pack</span>
+        </button>
+        <button onclick="setActiveTab('budget')" data-tab="budget"
+          class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-[22px] min-h-[52px] tap-scale transition-all">
+          <i data-lucide="wallet" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold tracking-tight">Budget</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- TOAST NOTIFICATION BANNER -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+      <div class="bg-stone-900 dark:bg-white text-white dark:text-stone-900 px-4 py-2.5 rounded-full shadow-xl text-xs font-semibold flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-jungle-400 dark:text-jungle-600"></i>
+        <span id="toast-text">Saved!</span>
+      </div>
+    </div>
+
+    <!-- BOTTOM SHEET MODAL CONTAINER -->
+    <div id="modal-overlay" class="fixed inset-0 z-50 hidden">
+      <div onclick="closeModal()" class="absolute inset-0 bg-black/60 sheet-backdrop transition-opacity"></div>
+      <div id="modal-sheet" class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] bg-white dark:bg-oled-card rounded-t-[32px] border-t border-sand-200 dark:border-oled-border shadow-2xl max-h-[88vh] flex flex-col overflow-hidden animate-in">
+        <!-- Drag Handle -->
+        <div class="w-full flex justify-center pt-3 pb-1 shrink-0" onclick="closeModal()">
+          <div class="w-11 h-1.5 rounded-full bg-stone-300 dark:bg-stone-700"></div>
+        </div>
+        <div id="modal-body" class="p-5 pt-2 overflow-y-auto pb-[max(24px,env(safe-area-inset-bottom))]">
+          <!-- Dynamic Modal Form Content -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT TRIP DATASET: MALAYSIA & THAILAND '26 (DEC 4 - DEC 18, 2026)
+    // =========================================================================
+    const DEFAULT_TRIPS_DATA = {
+      activeTripId: 'malay-thai-2026',
+      trips: {
+        'malay-thai-2026': {
+          id: 'malay-thai-2026',
+          name: "Malaysia & Thailand '26",
+          subtitle: "Penang • Kuala Lumpur • Bangkok",
+          startDate: "2026-12-04",
+          endDate: "2026-12-18",
+          destinations: ["All", "Penang", "Kuala Lumpur", "Bangkok"],
+          days: [
+            {
+              date: "2026-12-04",
+              dayLabel: "Fri 4",
+              fullDate: "Friday, Dec 4, 2026",
+              city: "Sydney → Transit",
+              region: "Penang",
+              theme: "Pre-Departure & Red-Eye Prep",
+              events: [
+                {
+                  id: "ev-1",
+                  time: "18:00",
+                  title: "Final Pack & Digital Arrival Cards Check",
+                  city: "Penang",
+                  locationName: "Sydney International Airport (SYD)",
+                  pinId: null,
+                  category: "Transit",
+                  highlight: false,
+                  notes: "Verify MDAC (Malaysia Digital Arrival Card) submitted within 3 days prior. Confirm 500 RM cash, Type G adapter, electrolytes & Imodium are in carry-on."
+                },
+                {
+                  id: "ev-2",
+                  time: "23:45",
+                  title: "Overnight Flight SYD → Kuala Lumpur → Penang",
+                  city: "Penang",
+                  locationName: "AirAsia / Malaysia Airlines Transit",
+                  pinId: "pin-pen-airport",
+                  category: "Flight",
+                  highlight: true,
+                  notes: "Total flight booking: $1,305.70 AUD (booked by Jarry). Sleep on the red-eye to hit George Town running!"
+                }
+              ]
+            },
+            {
+              date: "2026-12-05",
+              dayLabel: "Sat 5",
+              fullDate: "Saturday, Dec 5, 2026",
+              city: "Penang",
+              region: "Penang",
+              theme: "Touchdown Penang & George Town Heritage",
+              events: [
+                {
+                  id: "ev-3",
+                  time: "12:15",
+                  title: "Arrive at Penang International Airport (PEN)",
+                  city: "Penang",
+                  locationName: "Penang International Airport",
+                  pinId: "pin-pen-airport",
+                  category: "Transit",
+                  highlight: true,
+                  notes: "Clear immigration with MDAC confirmation. Book Grab to Beacon Executive Suite (~25–30 mins, ~25–32 RM). Pick up local eSIM/SIM if needed."
+                },
+                {
+                  id: "ev-4",
+                  time: "14:00",
+                  title: "Check-in: The Floral Retreat @ Beacon Executive Suite",
+                  city: "Penang",
+                  locationName: "Beacon Executive Suite, George Town",
+                  pinId: "pin-pen-beacon",
+                  category: "Stay",
+                  highlight: false,
+                  notes: "4 nights (Dec 5–9). 3BR (2 King, 1 Queen). Check out the Sky Pool, Sky Gym & sauna! Freshen up before coffee."
+                },
+                {
+                  id: "ev-5",
+                  time: "15:30",
+                  title: "Afternoon Kopi & Toast at Auntie Star Coffee",
+                  city: "Penang",
+                  locationName: "Auntie Star Coffee, George Town",
+                  pinId: "pin-pen-auntiestar",
+                  category: "Food",
+                  highlight: false,
+                  notes: "Traditional Nanyang kopi, kaya butter toast & soft-boiled eggs to beat jetlag."
+                },
+                {
+                  id: "ev-6",
+                  time: "17:00",
+                  title: "George Town Street Art & Chew Jetty Sunset",
+                  city: "Penang",
+                  locationName: "Armenian Street & Chew Jetty",
+                  pinId: "pin-pen-chewjetty",
+                  category: "Explore",
+                  highlight: false,
+                  notes: "Stroll Armenian Street murals ('Kids on Bicycle') and walk the wooden planks of Chew Jetty at golden hour."
+                },
+                {
+                  id: "ev-7",
+                  time: "19:30",
+                  title: "Hawker Feast at New Lane Street Food Stalls",
+                  city: "Penang",
+                  locationName: "Lorong Baru (New Lane), George Town",
+                  pinId: "pin-pen-newlane",
+                  category: "Food",
+                  highlight: true,
+                  notes: "Must-order: Wok-hei Char Kway Teow, Penang Assam Laksa, Oyster Omelette (Oh Chien), and iced nutmeg juice. Bring small RM notes!"
+                }
+              ]
+            },
+            {
+              date: "2026-12-06",
+              dayLabel: "Sun 6",
+              fullDate: "Sunday, Dec 6, 2026",
+              city: "Penang",
+              region: "Penang",
+              theme: "Church, Peranakan Mansions & Fine Dining",
+              events: [
+                {
+                  id: "ev-8",
+                  time: "09:30",
+                  title: "Morning Service at True Jesus Church (Air Itam)",
+                  city: "Penang",
+                  locationName: "True Jesus Church Air Itam, Penang",
+                  pinId: "pin-pen-tjc",
+                  category: "Culture",
+                  highlight: true,
+                  notes: "Wear collared shirt + long trousers (from packing list). Located near Air Itam."
+                },
+                {
+                  id: "ev-9",
+                  time: "13:00",
+                  title: "Pinang Peranakan Mansion Tour",
+                  city: "Penang",
+                  locationName: "29 Church St, George Town",
+                  pinId: "pin-pen-peranakan",
+                  category: "Explore",
+                  highlight: false,
+                  notes: "Opulent Straits Chinese heritage museum with over 1,000 antiques & emerald courtyard. Entry ~25 RM."
+                },
+                {
+                  id: "ev-10",
+                  time: "15:00",
+                  title: "Cheong Fatt Tze — The Blue Mansion",
+                  city: "Penang",
+                  locationName: "14 Leith St, George Town",
+                  pinId: "pin-pen-bluemansion",
+                  category: "Explore",
+                  highlight: false,
+                  notes: "Book guided tour slot in advance (~25 RM). Famous indigo-blue courtyard featured in Crazy Rich Asians."
+                },
+                {
+                  id: "ev-11",
+                  time: "19:00",
+                  title: "Michelin-Starred Nyonya Dinner: Auntie Gaik Lean's",
+                  city: "Penang",
+                  locationName: "Auntie Gaik Lean's Old School Eatery",
+                  pinId: "pin-pen-gaiklean",
+                  category: "Food",
+                  highlight: true,
+                  notes: "RESERVATION REQUIRED! Order Pie Tee, Nasi Ulam, Curry Kapitan, and Egg Belanda."
+                }
+              ]
+            },
+            {
+              date: "2026-12-07",
+              dayLabel: "Mon 7",
+              fullDate: "Monday, Dec 7, 2026",
+              city: "Penang",
+              region: "Penang",
+              theme: "Penang Hill, The Habitat & Kek Lok Si",
+              events: [
+                {
+                  id: "ev-12",
+                  time: "08:00",
+                  title: "Penang Hill Funicular & The Habitat Rainforest Walk",
+                  city: "Penang",
+                  locationName: "Penang Hill Lower Station, Air Itam",
+                  pinId: "pin-pen-hill",
+                  category: "Explore",
+                  highlight: true,
+                  notes: "Go early (8 AM) to beat queues & heat! Funicular: 30 RM standard / 80 RM Fast Lane. The Habitat entry: 60 RM (Curtis Crest Tree Top Walk & Langur Way Canopy Bridge)."
+                },
+                {
+                  id: "ev-13",
+                  time: "12:30",
+                  title: "Air Itam Market Assam Laksa Lunch",
+                  city: "Penang",
+                  locationName: "Pasar Air Itam Laksa",
+                  pinId: "pin-pen-kekloksi",
+                  category: "Food",
+                  highlight: false,
+                  notes: "Legendary roadside bowl right at the foot of Kek Lok Si before climbing the temple."
+                },
+                {
+                  id: "ev-14",
+                  time: "13:30",
+                  title: "Kek Lok Si Temple & Giant Kuan Yin Statue",
+                  city: "Penang",
+                  locationName: "Kek Lok Si Temple, Air Itam",
+                  pinId: "pin-pen-kekloksi",
+                  category: "Culture",
+                  highlight: true,
+                  notes: "Largest Buddhist temple in Malaysia. Take the inclined lift (~3–6 RM) up to the 36.5m bronze Kuan Yin pavilion for panoramic Penang views."
+                },
+                {
+                  id: "ev-15",
+                  time: "18:30",
+                  title: "Chulia Street Night Hawkers & Cocktail Bar",
+                  city: "Penang",
+                  locationName: "Lebuh Chulia, George Town",
+                  pinId: "pin-pen-newlane",
+                  category: "Food",
+                  highlight: false,
+                  notes: "Try Wanton Mee, Lok Lok skewers, and hidden speakeasy cocktails on Love Lane."
+                }
+              ]
+            },
+            {
+              date: "2026-12-08",
+              dayLabel: "Tue 8",
+              fullDate: "Tuesday, Dec 8, 2026",
+              city: "Penang",
+              region: "Penang",
+              theme: "Penang Free & Easy / Escape or National Park",
+              events: [
+                {
+                  id: "ev-16",
+                  time: "09:30",
+                  title: "Optional Adventure: ESCAPE Theme Park / Entopia or Monkey Beach",
+                  city: "Penang",
+                  locationName: "Teluk Bahang, Penang",
+                  pinId: "pin-pen-beacon",
+                  category: "Explore",
+                  highlight: false,
+                  notes: "Choose between world's longest tube water slide at ESCAPE (~160 RM, book online), Entopia Butterfly Farm, or Penang National Park jungle trek to Monkey Beach."
+                },
+                {
+                  id: "ev-17",
+                  time: "16:30",
+                  title: "Beacon Sky Pool Sunset & Cafe Hopping",
+                  city: "Penang",
+                  locationName: "Beacon Executive Suite, George Town",
+                  pinId: "pin-pen-beacon",
+                  category: "Relax",
+                  highlight: false,
+                  notes: "Afternoon swim overlooking George Town skyline, followed by white coffee & tau sar pneah (mung bean pastries) shopping for souvenirs."
+                }
+              ]
+            },
+            {
+              date: "2026-12-09",
+              dayLabel: "Wed 9",
+              fullDate: "Wednesday, Dec 9, 2026",
+              city: "Penang → KL",
+              region: "Kuala Lumpur",
+              theme: "Penang to Kuala Lumpur & Chinatown Heritage",
+              events: [
+                {
+                  id: "ev-18",
+                  time: "10:00",
+                  title: "Check-out Penang & Travel to Kuala Lumpur",
+                  city: "Kuala Lumpur",
+                  locationName: "Penang → KL Sentral / Subang",
+                  pinId: "pin-kl-sentral",
+                  category: "Transit",
+                  highlight: true,
+                  notes: "Morning flight PEN → KUL/SZB (~1 hr) or ETS train to KL Sentral. Grab from KL Sentral to Ceylonz Suites (~15 mins)."
+                },
+                {
+                  id: "ev-19",
+                  time: "14:30",
+                  title: "Check-in: Ceylonz Suites by Five Senses (Bukit Ceylon)",
+                  city: "Kuala Lumpur",
+                  locationName: "Ceylonz Suites, Persiaran Raja Chulan",
+                  pinId: "pin-kl-ceylonz",
+                  category: "Stay",
+                  highlight: false,
+                  notes: "3 nights (Dec 9–12). 1BR Studio + 1 Sofa Bed. Rooftop infinity pool with KL Tower & Merdeka 118 views!"
+                },
+                {
+                  id: "ev-20",
+                  time: "16:30",
+                  title: "Kwai Chai Hong & Petaling Street Chinatown Walk",
+                  city: "Kuala Lumpur",
+                  locationName: "Lorong Panggung & Petaling St, KL",
+                  pinId: "pin-kl-kwaichai",
+                  category: "Explore",
+                  highlight: true,
+                  notes: "Restored heritage alleyway with interactive murals, followed by Petaling Street & Jalan Alor street food at night."
+                }
+              ]
+            },
+            {
+              date: "2026-12-10",
+              dayLabel: "Thu 10",
+              fullDate: "Thursday, Dec 10, 2026",
+              city: "Kuala Lumpur",
+              region: "Kuala Lumpur",
+              theme: "Batu Caves, ICC Pudu & Mega Malls",
+              events: [
+                {
+                  id: "ev-21",
+                  time: "08:00",
+                  title: "Batu Caves Rainbow Steps & Lord Murugan Statue",
+                  city: "Kuala Lumpur",
+                  locationName: "Batu Caves, Gombak",
+                  pinId: "pin-kl-batucaves",
+                  category: "Culture",
+                  highlight: true,
+                  notes: "Arrive by 8 AM before tour buses and midday sun! 272 colorful steps. Dress modestly (knees & shoulders covered) and watch out for cheeky macaques."
+                },
+                {
+                  id: "ev-22",
+                  time: "10:30",
+                  title: "Brunch at ICC Pudu Hawker Complex",
+                  city: "Kuala Lumpur",
+                  locationName: "ICC Pudu, Jalan Kijang, KL",
+                  pinId: "pin-kl-iccpudu",
+                  category: "Food",
+                  highlight: true,
+                  notes: "Go before noon! Famous for Bunn Choon egg tarts, Sisters Crispy Popiah, Hainanese tea, and Ah Weng Koh kaya toast."
+                },
+                {
+                  id: "ev-23",
+                  time: "14:00",
+                  title: "The Exchange TRX & Pavilion KL Shopping",
+                  city: "Kuala Lumpur",
+                  locationName: "Tun Razak Exchange & Bukit Bintang",
+                  pinId: "pin-kl-trx",
+                  category: "Explore",
+                  highlight: false,
+                  notes: "Visit the 10-acre TRX City Park rooftop garden, then walk the air-conditioned skybridge to Pavilion KL & KLCC Twin Towers."
+                }
+              ]
+            },
+            {
+              date: "2026-12-11",
+              dayLabel: "Fri 11",
+              fullDate: "Friday, Dec 11, 2026",
+              city: "Kuala Lumpur",
+              region: "Kuala Lumpur",
+              theme: "Merdeka Square, Wedding / Celebration & Rooftop",
+              events: [
+                {
+                  id: "ev-24",
+                  time: "10:00",
+                  title: "Merdeka Square & Sultan Abdul Samad Building",
+                  city: "Kuala Lumpur",
+                  locationName: "Dataran Merdeka, KL",
+                  pinId: "pin-kl-merdeka",
+                  category: "Explore",
+                  highlight: false,
+                  notes: "Iconic Moorish-style clocktower, River of Life confluence, and Central Market (Pasar Seni) for local crafts."
+                },
+                {
+                  id: "ev-25",
+                  time: "16:30",
+                  title: "KL Wedding / Special Event & Evening Banquet",
+                  city: "Kuala Lumpur",
+                  locationName: "Kuala Lumpur Venue",
+                  pinId: "pin-kl-ceylonz",
+                  category: "Event",
+                  highlight: true,
+                  notes: "Smart attire packed (collared shirt + long trousers). Enjoy the celebration & rooftop nightcap!"
+                }
+              ]
+            },
+            {
+              date: "2026-12-12",
+              dayLabel: "Sat 12",
+              fullDate: "Saturday, Dec 12, 2026",
+              city: "KL → Bangkok",
+              region: "Bangkok",
+              theme: "Fly to Bangkok & Banthat Thong Midnight Food",
+              events: [
+                {
+                  id: "ev-26",
+                  time: "10:30",
+                  title: "Check-out KL & Head to KLIA Terminal 2",
+                  city: "Bangkok",
+                  locationName: "KLIA Terminal 2 (KUL)",
+                  pinId: "pin-kl-klia",
+                  category: "Transit",
+                  highlight: false,
+                  notes: "Confirm Thailand Digital Arrival Card (TDAC) completed online before boarding! Flight KUL → DMK booked ($380.60 AUD total)."
+                },
+                {
+                  id: "ev-27",
+                  time: "15:15",
+                  title: "Arrive Don Mueang Airport (DMK) → A1 Bus to Mo Chit BTS",
+                  city: "Bangkok",
+                  locationName: "Don Mueang International Airport (DMK)",
+                  pinId: "pin-bkk-dmk",
+                  category: "Transit",
+                  highlight: true,
+                  notes: "PRO TRANSIT TIP: Take the A1 Airport Bus (30 THB) straight from DMK Exit 6 to Mo Chit BTS, then ride the Sukhumvit Line straight to Phaya Thai BTS (2 stops from Siam)!"
+                },
+                {
+                  id: "ev-28",
+                  time: "17:00",
+                  title: "Check-in: Seamless UNO 2 (Phaya Thai BTS)",
+                  city: "Bangkok",
+                  locationName: "Phaya Thai BTS / Airport Rail Link, Bangkok",
+                  pinId: "pin-bkk-uno2",
+                  category: "Stay",
+                  highlight: false,
+                  notes: "5 nights (Dec 12–17). 2BR Loft Condo (2 Queen + 1 Sofa Bed). Right next to Phaya Thai BTS & Airport Rail Link."
+                },
+                {
+                  id: "ev-29",
+                  time: "20:00",
+                  title: "Banthat Thong Road Food Street & Jeh O Chula",
+                  city: "Bangkok",
+                  locationName: "Banthat Thong Rd, Pathum Wan",
+                  pinId: "pin-bkk-banthat",
+                  category: "Food",
+                  highlight: true,
+                  notes: "Bangkok's hottest late-night food street! Queue via QueQ app for Jeh O Chula Mama Tom Yum noodles, Nueng Nom Nua milk toast, and Elvis Suki."
+                }
+              ]
+            },
+            {
+              date: "2026-12-13",
+              dayLabel: "Sun 13",
+              fullDate: "Sunday, Dec 13, 2026",
+              city: "Bangkok",
+              region: "Bangkok",
+              theme: "Floating Market, Giant Buddha, Chatuchak & Skybar",
+              events: [
+                {
+                  id: "ev-30",
+                  time: "08:30",
+                  title: "Khlong Lad Mayom Floating Market & Longtail Boat",
+                  city: "Bangkok",
+                  locationName: "Khlong Lad Mayom, Taling Chan",
+                  pinId: "pin-bkk-khlonglad",
+                  category: "Food",
+                  highlight: true,
+                  notes: "Weekend-only authentic local floating market! Eat salt-grilled fish, boat noodles, and take a 100 THB canal boat tour."
+                },
+                {
+                  id: "ev-31",
+                  time: "11:30",
+                  title: "Wat Paknam Phasi Charoen (Giant Golden Buddha)",
+                  city: "Bangkok",
+                  locationName: "Wat Paknam Phasi Charoen",
+                  pinId: "pin-bkk-watpaknam",
+                  category: "Culture",
+                  highlight: false,
+                  notes: "69-meter bronze Buddha + stunning emerald glass stupa ceiling on the 5th floor of the Maharatchamongkhon Pagoda."
+                },
+                {
+                  id: "ev-32",
+                  time: "14:30",
+                  title: "Chatuchak Weekend Market (JJ Market)",
+                  city: "Bangkok",
+                  locationName: "Chatuchak Weekend Market, Kamphaeng Phet",
+                  pinId: "pin-bkk-chatuchak",
+                  category: "Explore",
+                  highlight: true,
+                  notes: "15,000+ stalls! Grab coconut ice cream in a husk, vintage tees in Section 5–6, and Thai iced tea. Take MRT/BTS straight there."
+                },
+                {
+                  id: "ev-33",
+                  time: "18:30",
+                  title: "ChangChui Creative Plane Night Market",
+                  city: "Bangkok",
+                  locationName: "ChangChui Creative Park, Sirindhorn",
+                  pinId: "pin-bkk-changchui",
+                  category: "Explore",
+                  highlight: false,
+                  notes: "Decommissioned Lockheed L-1011 TriStar jet centerpiece surrounded by indie galleries, street food & live music."
+                },
+                {
+                  id: "ev-34",
+                  time: "21:30",
+                  title: "Skyline Cocktails at Aether Bangkok",
+                  city: "Bangkok",
+                  locationName: "Aether Rooftop Bar, Bangkok",
+                  pinId: "pin-bkk-aether",
+                  category: "Relax",
+                  highlight: true,
+                  notes: "Futuristic 360° Bangkok skyline views. Check smart-casual dress code (no flip-flops/singlets)."
+                }
+              ]
+            },
+            {
+              date: "2026-12-14",
+              dayLabel: "Mon 14",
+              fullDate: "Monday, Dec 14, 2026",
+              city: "Bangkok",
+              region: "Bangkok",
+              theme: "Grand Palace, Wat Arun, Song Wat & Yaowarat",
+              events: [
+                {
+                  id: "ev-35",
+                  time: "08:30",
+                  title: "The Grand Palace & Temple of the Emerald Buddha",
+                  city: "Bangkok",
+                  locationName: "Na Phra Lan Rd, Phra Nakhon",
+                  pinId: "pin-bkk-grandpalace",
+                  category: "Culture",
+                  highlight: true,
+                  notes: "Entry 500 THB. STRICT DRESS CODE: Full-length trousers/skirts and sleeved shirts required (no ripped jeans or leggings)."
+                },
+                {
+                  id: "ev-36",
+                  time: "11:30",
+                  title: "Cross-River Ferry to Wat Arun (Temple of Dawn)",
+                  city: "Bangkok",
+                  locationName: "Wat Arun Ratchawararam",
+                  pinId: "pin-bkk-watarun",
+                  category: "Culture",
+                  highlight: true,
+                  notes: "Take the 5 THB ferry from Tha Tien Pier across the Chao Phraya River. Entry 200 THB. Climb the porcelain-encrusted prang steps."
+                },
+                {
+                  id: "ev-37",
+                  time: "15:00",
+                  title: "Song Wat Road & Talat Noi Heritage Cafe Crawl",
+                  city: "Bangkok",
+                  locationName: "Song Wat Rd & Talat Noi, Samphanthawong",
+                  pinId: "pin-bkk-songwat",
+                  category: "Explore",
+                  highlight: false,
+                  notes: "Trendy riverside warehouses, Mother Roaster specialty coffee, street art, and the rusty antique Fiat in Talat Noi."
+                },
+                {
+                  id: "ev-38",
+                  time: "19:00",
+                  title: "Yaowarat (Bangkok Chinatown) Neon Street Food",
+                  city: "Bangkok",
+                  locationName: "Yaowarat Rd, Chinatown",
+                  pinId: "pin-bkk-yaowarat",
+                  category: "Food",
+                  highlight: true,
+                  notes: "Walk under the giant neon signs! Must try: Yaowarat Toasted Buns, Guay Jub Ouan Pochana (rolled peppery noodle soup), and mango sticky rice."
+                }
+              ]
+            },
+            {
+              date: "2026-12-15",
+              dayLabel: "Tue 15",
+              fullDate: "Tuesday, Dec 15, 2026",
+              city: "Bangkok",
+              region: "Bangkok",
+              theme: "Ayutthaya Ancient Ruins & ICONSIAM",
+              events: [
+                {
+                  id: "ev-39",
+                  time: "08:30",
+                  title: "Ayutthaya Historical Park Day Trip",
+                  city: "Bangkok",
+                  locationName: "Phra Nakhon Si Ayutthaya",
+                  pinId: "pin-bkk-ayutthaya",
+                  category: "Culture",
+                  highlight: true,
+                  notes: "Private Grab/van charter (~1 hr north) or SRT train from Krung Thep Aphiwat. Visit Wat Mahathat (Buddha head in tree roots), Wat Chaiwatthanaram & eat river prawns + roti sai mai!"
+                },
+                {
+                  id: "ev-40",
+                  time: "18:00",
+                  title: "ICONSIAM SookSiam & Chao Phraya Fountain Show",
+                  city: "Bangkok",
+                  locationName: "ICONSIAM, Charoen Nakhon Rd",
+                  pinId: "pin-bkk-iconsiam",
+                  category: "Explore",
+                  highlight: false,
+                  notes: "Air-conditioned indoor floating market on G floor + riverside terrace sunset over the Chao Phraya."
+                }
+              ]
+            },
+            {
+              date: "2026-12-16",
+              dayLabel: "Wed 16",
+              fullDate: "Wednesday, Dec 16, 2026",
+              city: "Bangkok",
+              region: "Bangkok",
+              theme: "Ari Specialty Coffee, Pratunam & Thai Massage",
+              events: [
+                {
+                  id: "ev-41",
+                  time: "10:00",
+                  title: "Specialty Pour-Over at Nana Coffee Roasters Ari",
+                  city: "Bangkok",
+                  locationName: "Ari Soi 4, Phaya Thai",
+                  pinId: "pin-bkk-nanaari",
+                  category: "Food",
+                  highlight: false,
+                  notes: "Lush garden glasshouse cafe in Ari (just 3 BTS stops north of Phaya Thai). Explore Ari's boutique alleys."
+                },
+                {
+                  id: "ev-42",
+                  time: "14:00",
+                  title: "Pratunam Market, Platinum Mall & Big C Supercenter",
+                  city: "Bangkok",
+                  locationName: "Ratchadamri / Pratunam",
+                  pinId: "pin-bkk-pratunam",
+                  category: "Explore",
+                  highlight: true,
+                  notes: "Stock up on Thai snacks at Big C (dried mango, Lay's flavors, ChaTraMue Thai tea tins, Koh-Kae peanuts) + wholesale fashion at Platinum."
+                },
+                {
+                  id: "ev-43",
+                  time: "19:30",
+                  title: "2-Hour Traditional Thai Massage & Farewell Dinner",
+                  city: "Bangkok",
+                  locationName: "Phaya Thai / Siam District",
+                  pinId: "pin-bkk-uno2",
+                  category: "Relax",
+                  highlight: false,
+                  notes: "Unwind after 30,000+ steps across Malaysia & Thailand before tomorrow's flight home."
+                }
+              ]
+            },
+            {
+              date: "2026-12-17",
+              dayLabel: "Thu 17",
+              fullDate: "Thursday, Dec 17, 2026",
+              city: "Bangkok → SYD",
+              region: "Bangkok",
+              theme: "Airport Rail Link to BKK & Fly Home",
+              events: [
+                {
+                  id: "ev-44",
+                  time: "11:00",
+                  title: "Check-out Seamless UNO 2 & Last-Minute Brunch",
+                  city: "Bangkok",
+                  locationName: "Phaya Thai Station",
+                  pinId: "pin-bkk-uno2",
+                  category: "Stay",
+                  highlight: false,
+                  notes: "Spend remaining THB coins/notes on lunch & coffee near Phaya Thai."
+                },
+                {
+                  id: "ev-45",
+                  time: "14:30",
+                  title: "Airport Rail Link Direct to Suvarnabhumi Airport (BKK)",
+                  city: "Bangkok",
+                  locationName: "Suvarnabhumi International Airport (BKK)",
+                  pinId: "pin-bkk-bkk",
+                  category: "Transit",
+                  highlight: true,
+                  notes: "Direct 26-minute train (45 THB) from Phaya Thai ARL terminus straight into BKK basement! Overnight flight BKK → SYD ($746.42 AUD booked)."
+                }
+              ]
+            },
+            {
+              date: "2026-12-18",
+              dayLabel: "Fri 18",
+              fullDate: "Friday, Dec 18, 2026",
+              city: "Sydney",
+              region: "Bangkok",
+              theme: "Touchdown Home in Sydney",
+              events: [
+                {
+                  id: "ev-46",
+                  time: "08:30",
+                  title: "Arrive Back in Sydney (SYD)",
+                  city: "Bangkok",
+                  locationName: "Sydney Kingsford Smith Airport",
+                  pinId: null,
+                  category: "Flight",
+                  highlight: true,
+                  notes: "Welcome back! Settle final Splitwise balance ($230.39 owed to Jarry before trip incidentals)."
+                }
+              ]
+            }
+          ],
+          pins: [
+            // PENANG PINS
+            { id: "pin-pen-airport", name: "Penang Int'l Airport (PEN)", city: "Penang", category: "Transit", lat: 5.2971, lng: 100.2768, notes: "Arrival hub Dec 5 (12:15 PM). Grab to George Town ~25 mins." },
+            { id: "pin-pen-beacon", name: "Beacon Executive Suite (Airbnb)", city: "Penang", category: "Stay", lat: 5.4087, lng: 100.3208, notes: "Our Penang home base (Dec 5–9). Rooftop Sky Pool, Sky Gym & Sauna." },
+            { id: "pin-pen-auntiestar", name: "Auntie Star Coffee", city: "Penang", category: "Food", lat: 5.4148, lng: 100.3282, notes: "Traditional Nanyang kopi, kaya butter toast & half-boiled eggs." },
+            { id: "pin-pen-tjc", name: "True Jesus Church Air Itam", city: "Penang", category: "Culture", lat: 5.4024, lng: 100.2856, notes: "Sunday Dec 6 morning service. Wear collared shirt & pants." },
+            { id: "pin-pen-peranakan", name: "Pinang Peranakan Mansion", city: "Penang", category: "Explore", lat: 5.4184, lng: 100.3414, notes: "Straits Chinese heritage museum & antique collection (~25 RM)." },
+            { id: "pin-pen-bluemansion", name: "Cheong Fatt Tze (Blue Mansion)", city: "Penang", category: "Explore", lat: 5.4216, lng: 100.3347, notes: "Iconic indigo courtyard mansion. Guided tours ~25 RM." },
+            { id: "pin-pen-chewjetty", name: "Chew Jetty & Armenian St", city: "Penang", category: "Explore", lat: 5.4126, lng: 100.3396, notes: "Clan jetties over water & George Town street art murals." },
+            { id: "pin-pen-newlane", name: "New Lane Hawker Street", city: "Penang", category: "Food", lat: 5.4143, lng: 100.3264, notes: "Night street food: Char Kway Teow, Assam Laksa, Oyster Omelette." },
+            { id: "pin-pen-hill", name: "Penang Hill & The Habitat", city: "Penang", category: "Explore", lat: 5.4246, lng: 100.2688, notes: "Funicular (30 RM / 80 RM Fast Lane) + The Habitat canopy walk (60 RM)." },
+            { id: "pin-pen-kekloksi", name: "Kek Lok Si Temple", city: "Penang", category: "Culture", lat: 5.3996, lng: 100.2736, notes: "Massive hilltop Buddhist temple & 36.5m bronze Kuan Yin statue." },
+            { id: "pin-pen-gaiklean", name: "Auntie Gaik Lean's (1★ Michelin)", city: "Penang", category: "Food", lat: 5.4176, lng: 100.3385, notes: "Must book ahead! Pie Tee, Nasi Ulam & Curry Kapitan." },
+
+            // KUALA LUMPUR PINS
+            { id: "pin-kl-sentral", name: "KL Sentral Hub", city: "Kuala Lumpur", category: "Transit", lat: 3.1343, lng: 101.6861, notes: "Main rail & airport express interchange." },
+            { id: "pin-kl-ceylonz", name: "Ceylonz Suites (Airbnb)", city: "Kuala Lumpur", category: "Stay", lat: 3.1502, lng: 101.7058, notes: "Our KL base (Dec 9–12). Infinity sky pool overlooking KL Tower." },
+            { id: "pin-kl-batucaves", name: "Batu Caves", city: "Kuala Lumpur", category: "Culture", lat: 3.2379, lng: 101.6840, notes: "272 rainbow steps & golden Lord Murugan statue. Go 8 AM!" },
+            { id: "pin-kl-merdeka", name: "Merdeka Square", city: "Kuala Lumpur", category: "Explore", lat: 3.1486, lng: 101.6937, notes: "Historic colonial square & Sultan Abdul Samad Building." },
+            { id: "pin-kl-petaling", name: "Petaling Street (Chinatown)", city: "Kuala Lumpur", category: "Food", lat: 3.1445, lng: 101.6976, notes: "Bustling Chinatown market, claypot chicken rice & beef noodles." },
+            { id: "pin-kl-kwaichai", name: "Kwai Chai Hong", city: "Kuala Lumpur", category: "Explore", lat: 3.1419, lng: 101.6975, notes: "Restored heritage lane with murals & hip cocktail/coffee bars." },
+            { id: "pin-kl-iccpudu", name: "ICC Pudu Hawker Center", city: "Kuala Lumpur", category: "Food", lat: 3.1369, lng: 101.7118, notes: "Famous morning hawker hall: Bunn Choon egg tarts & popiah." },
+            { id: "pin-kl-trx", name: "The Exchange TRX & Sky Park", city: "Kuala Lumpur", category: "Explore", lat: 3.1422, lng: 101.7188, notes: "Luxury mall with a 10-acre rooftop park." },
+            { id: "pin-kl-pavilion", name: "Pavilion KL (Bukit Bintang)", city: "Kuala Lumpur", category: "Explore", lat: 3.1489, lng: 101.7133, notes: "Flagship Bukit Bintang shopping & dining district." },
+            { id: "pin-kl-klia", name: "KLIA Terminal 2", city: "Kuala Lumpur", category: "Transit", lat: 2.7433, lng: 101.6860, notes: "Departure airport Dec 12 for AirAsia flight to Bangkok DMK." },
+
+            // BANGKOK PINS
+            { id: "pin-bkk-dmk", name: "Don Mueang Airport (DMK)", city: "Bangkok", category: "Transit", lat: 13.9126, lng: 100.6067, notes: "Arrival Dec 12. Take A1 Bus (30 THB) to Mo Chit BTS." },
+            { id: "pin-bkk-uno2", name: "Seamless UNO 2 (Phaya Thai BTS)", city: "Bangkok", category: "Stay", lat: 13.7567, lng: 100.5349, notes: "Our Bangkok 2BR loft (Dec 12–17). Direct BTS & Airport Rail Link." },
+            { id: "pin-bkk-banthat", name: "Banthat Thong Rd & Jeh O Chula", city: "Bangkok", category: "Food", lat: 13.7429, lng: 100.5227, notes: "Viral late-night food corridor! Jeh O Chula Mama noodles & desserts." },
+            { id: "pin-bkk-khlonglad", name: "Khlong Lad Mayom Floating Market", city: "Bangkok", category: "Food", lat: 13.7618, lng: 100.4158, notes: "Authentic local weekend floating market + 100 THB canal boat." },
+            { id: "pin-bkk-watpaknam", name: "Wat Paknam (Giant Buddha)", city: "Bangkok", category: "Culture", lat: 13.7219, lng: 100.4704, notes: "69m golden Buddha & emerald glass stupa ceiling." },
+            { id: "pin-bkk-chatuchak", name: "Chatuchak Weekend Market", city: "Bangkok", category: "Explore", lat: 13.7999, lng: 100.5504, notes: "World's largest weekend market (Sun Dec 13). Coconut ice cream!" },
+            { id: "pin-bkk-changchui", name: "ChangChui Plane Night Market", city: "Bangkok", category: "Explore", lat: 13.7889, lng: 100.4876, notes: "Night market built around a giant vintage TriStar airplane." },
+            { id: "pin-bkk-aether", name: "Aether Rooftop Skybar", city: "Bangkok", category: "Relax", lat: 13.7324, lng: 100.5471, notes: "Panoramic Bangkok night skyline cocktails." },
+            { id: "pin-bkk-grandpalace", name: "The Grand Palace", city: "Bangkok", category: "Culture", lat: 13.7500, lng: 100.4913, notes: "500 THB entry. Strict long pants & covered shoulders dress code." },
+            { id: "pin-bkk-watarun", name: "Wat Arun (Temple of Dawn)", city: "Bangkok", category: "Culture", lat: 13.7437, lng: 100.4888, notes: "5 THB river ferry from Tha Tien Pier. Entry 200 THB." },
+            { id: "pin-bkk-songwat", name: "Song Wat Rd & Talat Noi", city: "Bangkok", category: "Explore", lat: 13.7368, lng: 100.5113, notes: "Heritage warehouse cafes (Mother Roaster), street art & antique Fiat." },
+            { id: "pin-bkk-yaowarat", name: "Yaowarat (Bangkok Chinatown)", city: "Bangkok", category: "Food", lat: 13.7412, lng: 100.5082, notes: "Neon street food paradise on Mon Dec 14 evening." },
+            { id: "pin-bkk-ayutthaya", name: "Ayutthaya Historical Park", city: "Bangkok", category: "Culture", lat: 14.3569, lng: 100.5675, notes: "Day trip Tue Dec 15: Wat Mahathat, ancient ruins & river prawns." },
+            { id: "pin-bkk-iconsiam", name: "ICONSIAM Riverside", city: "Bangkok", category: "Explore", lat: 13.7267, lng: 100.5105, notes: "SookSiam indoor floating market & Chao Phraya fountain show." },
+            { id: "pin-bkk-nanaari", name: "Nana Coffee Roasters Ari", city: "Bangkok", category: "Food", lat: 13.7816, lng: 100.5422, notes: "Specialty glasshouse coffee roaster in trendy Ari neighborhood." },
+            { id: "pin-bkk-pratunam", name: "Pratunam & Big C Supercenter", city: "Bangkok", category: "Explore", lat: 13.7475, lng: 100.5404, notes: "Thai snack haul at Big C & fashion shopping at Platinum." },
+            { id: "pin-bkk-bkk", name: "Suvarnabhumi Airport (BKK)", city: "Bangkok", category: "Transit", lat: 13.6900, lng: 100.7501, notes: "26-min direct Airport Rail Link from Phaya Thai BTS on Dec 17." }
+          ],
+          ideaRoutes: [
+            {
+              id: "route-pen-heritage",
+              name: "Penang Heritage & Street Art Walk",
+              city: "Penang",
+              mode: "Walk",
+              color: "#059669",
+              description: "Easy flat walking loop connecting George Town's colonial mansions, clan jetties & Michelin Nyonya dining.",
+              pinIds: ["pin-pen-bluemansion", "pin-pen-peranakan", "pin-pen-gaiklean", "pin-pen-chewjetty", "pin-pen-newlane"]
+            },
+            {
+              id: "route-pen-hill",
+              name: "Penang Hill & Temple Run",
+              city: "Penang",
+              mode: "Grab",
+              color: "#E05A36",
+              description: "Morning rainforest canopy walk atop Penang Hill descending straight into Kek Lok Si Temple.",
+              pinIds: ["pin-pen-beacon", "pin-pen-hill", "pin-pen-kekloksi", "pin-pen-tjc"]
+            },
+            {
+              id: "route-kl-old",
+              name: "KL Old Quarter & Chinatown Loop",
+              city: "Kuala Lumpur",
+              mode: "Walk",
+              color: "#059669",
+              description: "Heritage trail from Ceylonz Suites through Merdeka Square, Kwai Chai Hong murals & Petaling St.",
+              pinIds: ["pin-kl-ceylonz", "pin-kl-merdeka", "pin-kl-kwaichai", "pin-kl-petaling"]
+            },
+            {
+              id: "route-bkk-river",
+              name: "Bangkok Chao Phraya Temple & River Route",
+              city: "Bangkok",
+              mode: "Ferry + Walk",
+              color: "#E05A36",
+              description: "Classic riverfront progression from Grand Palace across to Wat Arun, down Song Wat to Yaowarat neon eats.",
+              pinIds: ["pin-bkk-grandpalace", "pin-bkk-watarun", "pin-bkk-songwat", "pin-bkk-yaowarat", "pin-bkk-iconsiam"]
+            },
+            {
+              id: "route-bkk-sunday",
+              name: "Bangkok Sunday Market & Skybar Trail",
+              city: "Bangkok",
+              mode: "Grab + BTS",
+              color: "#7C3AED",
+              description: "Full-throttle Sunday Dec 13 circuit from floating canals to Chatuchak, TriStar plane market & skybar.",
+              pinIds: ["pin-bkk-khlonglad", "pin-bkk-watpaknam", "pin-bkk-chatuchak", "pin-bkk-changchui", "pin-bkk-aether"]
+            }
+          ],
+          stays: [
+            {
+              id: "stay-penang",
+              city: "Penang",
+              title: "The Floral Retreat @ Beacon Executive Suite",
+              dates: "Dec 5 – Dec 9, 2026 (4 Nights)",
+              perPersonNight: 20.60,
+              totalCost: 247.20,
+              paidBy: "Jarry",
+              beds: "3 Bedrooms • 2 King Beds, 1 Queen Bed",
+              amenities: ["Sky Pool", "Sky Gym", "Sauna", "George Town Skyline View"],
+              url: "https://www.airbnb.com",
+              notes: "Self check-in lockbox details sent 48h prior. ~25 mins Grab from PEN Airport."
+            },
+            {
+              id: "stay-kl",
+              city: "Kuala Lumpur",
+              title: "Ceylonz Suites by Five Senses (Bukit Ceylon)",
+              dates: "Dec 9 – Dec 12, 2026 (3 Nights)",
+              perPersonNight: 26.40,
+              totalCost: 237.60,
+              paidBy: "Jarry",
+              beds: "1 Bedroom Studio + 1 Sofa Bed",
+              amenities: ["Rooftop Infinity Pool", "KL Tower View", "Co-working Lounge", "Gym"],
+              url: "https://www.airbnb.com",
+              notes: "Walking distance to Changkat Bukit Bintang & Chinatown. Grab pickup at Lobby Tower B."
+            },
+            {
+              id: "stay-bkk",
+              city: "Bangkok",
+              title: "Seamless UNO 2 • Phaya Thai BTS Loft",
+              dates: "Dec 12 – Dec 17, 2026 (5 Nights)",
+              perPersonNight: 20.42,
+              totalCost: 306.30,
+              paidBy: "Dan",
+              beds: "2 Bedroom Loft • 2 Queen Beds + 1 Sofa Bed",
+              amenities: ["1-Min to Phaya Thai BTS", "Direct Airport Rail Link", "2 Stops to Siam", "Washer"],
+              url: "https://www.airbnb.com",
+              notes: "Super convenient direct train (26 mins, 45 THB) to BKK Suvarnabhumi Airport on Dec 17."
+            }
+          ],
+          ideas: [
+            {
+              id: "idea-1",
+              title: "George Town Hawker Hubs (New Lane & Chulia St)",
+              city: "Penang",
+              status: "Must Visit",
+              bookingReq: "Walk-in (Cash Only)",
+              notes: "Must eat Char Kway Teow, Assam Laksa, Oyster Omelette & Lok Lok skewers after 6 PM.",
+              promoted: true
+            },
+            {
+              id: "idea-2",
+              title: "Kek Lok Si Temple & Giant Kuan Yin",
+              city: "Penang",
+              status: "Must Visit",
+              bookingReq: "Walk-in (~6 RM inclined lift)",
+              notes: "Largest Buddhist temple in Malaysia. Combine with Air Itam Assam Laksa at the base.",
+              promoted: true
+            },
+            {
+              id: "idea-3",
+              title: "Penang Hill & The Habitat Rainforest Walk",
+              city: "Penang",
+              status: "Must Visit",
+              bookingReq: "Book Fast Lane online if busy (30–80 RM + 60 RM Habitat)",
+              notes: "Go at 8 AM for cool mist and Curtis Crest 360° Tree Top Walk.",
+              promoted: true
+            },
+            {
+              id: "idea-4",
+              title: "Cheong Fatt Tze — The Blue Mansion",
+              city: "Penang",
+              status: "Must Visit",
+              bookingReq: "Book guided tour slot online (~25 RM)",
+              notes: "Iconic indigo-blue Hakka courtyard mansion; guided tours run at 11 AM & 2 PM.",
+              promoted: true
+            },
+            {
+              id: "idea-5",
+              title: "Armenian Street & Clan Jetties (Chew Jetty)",
+              city: "Penang",
+              status: "Must Visit",
+              bookingReq: "Free Entry",
+              notes: "Best in late afternoon light; grab nutmeg juice and browse local artisan shops.",
+              promoted: true
+            },
+            {
+              id: "idea-6",
+              title: "Peranakan Fine Dining (Auntie Gaik Lean's)",
+              city: "Penang",
+              status: "Must Visit",
+              bookingReq: "Reserve 3–4 weeks ahead!",
+              notes: "1-Star Michelin Nyonya classics: Pie Tee, Nasi Ulam, Brinjal Sambal & Curry Kapitan.",
+              promoted: true
+            },
+            {
+              id: "idea-7",
+              title: "Penang National Park (Monkey Beach Trek)",
+              city: "Penang",
+              status: "Considering",
+              bookingReq: "Register at Teluk Bahang park gate (~50 RM)",
+              notes: "90-min coastal rainforest hike or 15-min boat ride to Monkey Beach & Muka Head Lighthouse.",
+              promoted: false
+            },
+            {
+              id: "idea-8",
+              title: "ESCAPE Theme Park & Entopia Butterfly Farm",
+              city: "Penang",
+              status: "Optional",
+              bookingReq: "Book online in advance for tiered discounts (~160 RM)",
+              notes: "Home to the world's longest 1,111m tube water slide & zip coasters in Teluk Bahang.",
+              promoted: false
+            },
+            {
+              id: "idea-9",
+              title: "Jeh O Chula & Banthat Thong Midnight Food Crawl",
+              city: "Bangkok",
+              status: "Must Visit",
+              bookingReq: "Use QueQ App or Klook skip-the-line voucher",
+              notes: "Legendary crispy pork Mama Tom Yum pot + Nueng Nom Nua shokupan milk toast.",
+              promoted: true
+            },
+            {
+              id: "idea-10",
+              title: "Ayutthaya Ancient Ruins & Giant River Prawns",
+              city: "Bangkok",
+              status: "Must Visit",
+              bookingReq: "Book private Grab charter or morning train",
+              notes: "Wat Mahathat Buddha head in tree roots + grilled river prawns by the Chao Phraya.",
+              promoted: true
+            }
+          ],
+          packing: [
+            // Essentials (10 items)
+            { id: "pk-1", category: "Essentials", name: "Passport (6+ months validity)", packed: true },
+            { id: "pk-2", category: "Essentials", name: "Malaysia Digital Arrival Card (MDAC)", packed: false },
+            { id: "pk-3", category: "Essentials", name: "Thailand Digital Arrival Card (TDAC)", packed: false },
+            { id: "pk-4", category: "Essentials", name: "Cash: ~500 RM (Malaysia)", packed: false },
+            { id: "pk-5", category: "Essentials", name: "Cash: 10,000–20,000 THB (Thailand)", packed: false },
+            { id: "pk-6", category: "Essentials", name: "Travel Insurance PDF & Policy #", packed: true },
+            { id: "pk-7", category: "Essentials", name: "Wise / Up Bank Zero-FX Cards", packed: true },
+            { id: "pk-8", category: "Essentials", name: "Flight & Airbnb Confirmations Offline", packed: true },
+            { id: "pk-9", category: "Essentials", name: "International eSIM / Roaming Pack", packed: false },
+            { id: "pk-10", category: "Essentials", name: "Pen for Immigration / Customs Forms", packed: true },
+
+            // Clothes (9 items)
+            { id: "pk-11", category: "Clothes", name: "Collared Shirts (Church, Wedding & Skybars)", packed: false },
+            { id: "pk-12", category: "Clothes", name: "Long Trousers / Chinos (Temples & Grand Palace)", packed: false },
+            { id: "pk-13", category: "Clothes", name: "Breathable Linen / Cotton Tees (x7)", packed: false },
+            { id: "pk-14", category: "Clothes", name: "Lightweight Shorts (x4)", packed: false },
+            { id: "pk-15", category: "Clothes", name: "Swimwear (Beacon & Ceylonz Sky Pools)", packed: false },
+            { id: "pk-16", category: "Clothes", name: "Comfortable Walking Sneakers (20k steps/day)", packed: false },
+            { id: "pk-17", category: "Clothes", name: "Slides / Sandals", packed: false },
+            { id: "pk-18", category: "Clothes", name: "Underwear & Socks (x8)", packed: false },
+            { id: "pk-19", category: "Clothes", name: "Compact Rain Poncho / Foldable Umbrella", packed: false },
+
+            // Others / Tech & Meds (9 items)
+            { id: "pk-20", category: "Others", name: "Type G Adapter (Malaysia UK 3-Pin)", packed: true },
+            { id: "pk-21", category: "Others", name: "Type A / B / C Universal Adapter (Thailand)", packed: true },
+            { id: "pk-22", category: "Others", name: "20,000mAh Powerbank & USB-C Fast Cable", packed: false },
+            { id: "pk-23", category: "Others", name: "Imodium / Loperamide (Street Food Insurance)", packed: false },
+            { id: "pk-24", category: "Others", name: "Hydralyte / Electrolyte Sachets", packed: false },
+            { id: "pk-25", category: "Others", name: "DEET Mosquito Repellent & Mini Sunscreen", packed: false },
+            { id: "pk-26", category: "Others", name: "Tissues & Wet Wipes (For Hawker Stalls)", packed: false },
+            { id: "pk-27", category: "Others", name: "Foldable Tote / Duffel for Big C Snacks", packed: false },
+            { id: "pk-28", category: "Others", name: "Sunglasses & Cap", packed: false }
+          ],
+          budget: {
+            currency: "AUD",
+            travelers: ["Jarry", "Dan", "Mate 3"],
+            loggedExpenses: [
+              { id: "exp-1", title: "Flights: SYD → KUL → PEN (Group)", category: "Flights", amount: 1305.70, paidBy: "Jarry", splitAmong: 3, notes: "Booked upfront" },
+              { id: "exp-2", title: "Flights: KUL → DMK (Bangkok)", category: "Flights", amount: 380.60, paidBy: "Jarry", splitAmong: 3, notes: "AirAsia Dec 12" },
+              { id: "exp-3", title: "Flights: BKK → SYD Return", category: "Flights", amount: 746.42, paidBy: "Dan", splitAmong: 3, notes: "Return leg Dec 17" },
+              { id: "exp-4", title: "Stay: Penang Beacon Suite (4N)", category: "Stays", amount: 247.20, paidBy: "Jarry", splitAmong: 3, notes: "$20.60 pp/night" },
+              { id: "exp-5", title: "Stay: KL Ceylonz Suites (3N)", category: "Stays", amount: 237.60, paidBy: "Jarry", splitAmong: 3, notes: "$26.40 pp/night" },
+              { id: "exp-6", title: "Stay: Bangkok Seamless UNO 2 (5N)", category: "Stays", amount: 306.30, paidBy: "Dan", splitAmong: 3, notes: "$20.42 pp/night" },
+              { id: "exp-7", title: "Pre-booked Tours & eSIMs", category: "Activities", amount: 147.43, paidBy: "Jarry", splitAmong: 3, notes: "Shared travel passes" }
+            ],
+            settlementSummary: {
+              perPersonAvg: 1523.75,
+              creditor: "Jarry",
+              amountOwedToCreditor: 230.39,
+              note: "Based on pre-trip flights, Airbnbs & group bookings split."
+            },
+            potentialSpending: [
+              { id: "pot-my", region: "Malaysia Spending Estimate (7 Days)", amount: 430.00, breakdown: "Hawker food, Grab rides, Penang Hill (90 RM), Kek Lok Si, Batu Caves & KL cafes" },
+              { id: "pot-th", region: "Thailand Spending Estimate (6 Days)", amount: 430.00, breakdown: "Street food, BTS/ARL passes, Grand Palace (500 THB), Wat Arun (200 THB), Ayutthaya & Thai massages" }
+            ]
+          }
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'wanders25_trip_planner_v1';
+
+    let state = {
+      data: null,
+      activeTab: 'itinerary',
+      selectedDestination: 'All',
+      selectedDayIndex: 1, // Default to Sat Dec 5 (Arrival in Penang)
+      expandedEventIds: new Set(['ev-3', 'ev-12', 'ev-27']),
+      activeRouteId: 'route-pen-heritage',
+      customRoutePinIds: [],
+      isCustomRouteMode: false,
+      dropPinMode: false,
+      ideasFilter: 'All',
+      packFilter: 'All',
+      darkMode: false
+    };
+
+    let mapInstance = null;
+    let markersLayer = null;
+    let routeLayer = null;
+    let tileLayer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.trips && parsed.activeTripId) {
+            state.data = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("Could not read localStorage, falling back to default dataset.", e);
+      }
+      state.data = JSON.parse(JSON.stringify(DEFAULT_TRIPS_DATA));
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {
+        console.warn("LocalStorage save failed", e);
+      }
+    }
+
+    function getActiveTrip() {
+      return state.data.trips[state.data.activeTripId];
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 3. THEME & HEADER INITIALIZATION
+    // =========================================================================
+    function initTheme() {
+      const savedTheme = localStorage.getItem('wanders25_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      state.darkMode = savedTheme ? savedTheme === 'dark' : prefersDark;
+      applyTheme();
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      localStorage.setItem('wanders25_theme', state.darkMode ? 'dark' : 'light');
+      applyTheme();
+      if (state.activeTab === 'map' && mapInstance) {
+        updateMapTiles();
+      }
+      showToast(state.darkMode ? 'OLED Pitch-Black Mode' : 'Warm Sand Light Mode');
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (state.darkMode) {
+        html.classList.add('dark');
+        if (icon) icon.setAttribute('data-lucide', 'sun');
+      } else {
+        html.classList.remove('dark');
+        if (icon) icon.setAttribute('data-lucide', 'moon');
+      }
+      lucide.createIcons();
+    }
+
+    function renderHeader() {
+      const trip = getActiveTrip();
+      const selector = document.getElementById('trip-selector');
+      selector.innerHTML = Object.values(state.data.trips)
+        .map(t => `<option value="${t.id}" ${t.id === trip.id ? 'selected' : ''} class="bg-white dark:bg-stone-900 text-stone-900 dark:text-white">${t.name}</option>`)
+        .join('');
+
+      document.getElementById('trip-date-range').textContent = formatDateRange(trip.startDate, trip.endDate);
+
+      // Calculate live countdown relative to current date (Nov 26, 2026 -> Dec 4, 2026)
+      const now = new Date();
+      const start = new Date(trip.startDate + 'T00:00:00');
+      const end = new Date(trip.endDate + 'T23:59:59');
+      const diffDays = Math.ceil((start - now) / (1000 * 60 * 60 * 24));
+      const countdownEl = document.getElementById('trip-countdown');
+      if (diffDays > 0) {
+        countdownEl.textContent = `In ${diffDays} day${diffDays === 1 ? '' : 's'}`;
+      } else if (now >= start && now <= end) {
+        countdownEl.textContent = `Live on Trip!`;
+      } else {
+        countdownEl.textContent = `Completed`;
+      }
+
+      // Destination Filter Pills
+      const destContainer = document.getElementById('destination-filters');
+      const dests = trip.destinations || ['All'];
+      destContainer.innerHTML = dests.map(dest => {
+        const active = state.selectedDestination === dest;
+        return `
+          <button onclick="setDestinationFilter('${dest}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap tap-scale transition-all ${
+              active
+                ? 'bg-jungle-700 text-white dark:bg-jungle-600 shadow-sm'
+                : 'bg-white dark:bg-oled-card text-stone-600 dark:text-stone-300 border border-sand-200 dark:border-oled-border'
+            }">
+            ${dest}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function formatDateRange(s, e) {
+      const opts = { month: 'short', day: 'numeric' };
+      const d1 = new Date(s + 'T00:00:00').toLocaleDateString('en-US', opts);
+      const d2 = new Date(e + 'T00:00:00').toLocaleDateString('en-US', { ...opts, year: 'numeric' });
+      return `${d1} – ${d2}`;
+    }
+
+    function switchTrip(tripId) {
+      state.data.activeTripId = tripId;
+      state.selectedDestination = 'All';
+      state.selectedDayIndex = 0;
+      saveState();
+      renderHeader();
+      renderActiveTab();
+      showToast(`Switched to ${getActiveTrip().name}`);
+    }
+
+    function setDestinationFilter(dest) {
+      state.selectedDestination = dest;
+      const trip = getActiveTrip();
+      if (dest !== 'All') {
+        const matchingDayIdx = trip.days.findIndex(d => d.region === dest || d.city.includes(dest));
+        if (matchingDayIdx !== -1) state.selectedDayIndex = matchingDayIdx;
+
+        const matchingRoute = trip.ideaRoutes.find(r => r.city === dest);
+        if (matchingRoute) state.activeRouteId = matchingRoute.id;
+      }
+      renderHeader();
+      renderActiveTab();
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION CONTROLLER
+    // =========================================================================
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tab;
+        if (isActive) {
+          btn.classList.add('bg-jungle-700', 'text-white', 'dark:bg-jungle-600', 'shadow-sm');
+          btn.classList.remove('text-stone-500', 'dark:text-stone-400');
+        } else {
+          btn.classList.remove('bg-jungle-700', 'text-white', 'dark:bg-jungle-600', 'shadow-sm');
+          btn.classList.add('text-stone-500', 'dark:text-stone-400');
+        }
+      });
+      renderActiveTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderActiveTab() {
+      const main = document.getElementById('main-content');
+      if (state.activeTab === 'itinerary') {
+        main.innerHTML = renderItineraryView();
+        scrollSelectedDayIntoView();
+      } else if (state.activeTab === 'map') {
+        main.innerHTML = renderMapView();
+        setTimeout(initLeafletMap, 30);
+      } else if (state.activeTab === 'ideas') {
+        main.innerHTML = renderIdeasAndStaysView();
+      } else if (state.activeTab === 'pack') {
+        main.innerHTML = renderPackingView();
+      } else if (state.activeTab === 'budget') {
+        main.innerHTML = renderBudgetView();
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. TAB 1: ITINERARY TIMELINE & LITTLE DETAILS
+    // =========================================================================
+    function renderItineraryView() {
+      const trip = getActiveTrip();
+      const filteredDays = trip.days.map((d, idx) => ({ ...d, originalIndex: idx }))
+        .filter(d => state.selectedDestination === 'All' || d.region === state.selectedDestination || d.city.includes(state.selectedDestination));
+
+      if (!filteredDays.length) {
+        return `<div class="p-8 text-center text-stone-500">No days match this destination filter.</div>`;
+      }
+
+      // Ensure selectedDayIndex is valid within filteredDays
+      let currentDayObj = filteredDays.find(d => d.originalIndex === state.selectedDayIndex) || filteredDays[0];
+      state.selectedDayIndex = currentDayObj.originalIndex;
+
+      const dayChipsHtml = filteredDays.map(d => {
+        const isSelected = d.originalIndex === state.selectedDayIndex;
+        const [dow, num] = d.dayLabel.split(' ');
+        return `
+          <button id="day-chip-${d.originalIndex}" onclick="selectDay(${d.originalIndex})"
+            class="flex flex-col items-center justify-center min-w-[58px] h-[68px] rounded-[22px] px-2 tap-scale shrink-0 transition-all border ${
+              isSelected
+                ? 'bg-stone-900 text-white border-stone-900 dark:bg-white dark:text-stone-900 dark:border-white shadow-md'
+                : 'bg-white dark:bg-oled-card text-stone-600 dark:text-stone-300 border-sand-200 dark:border-oled-border'
+            }">
+            <span class="text-[10px] uppercase tracking-wider font-semibold opacity-75">${dow}</span>
+            <span class="font-display font-extrabold text-lg leading-tight">${num}</span>
+            <span class="text-[9px] font-mono truncate max-w-[48px] ${isSelected ? 'text-terracotta-300 dark:text-terracotta-600' : 'text-stone-400'}">${d.region.split(' ')[0]}</span>
+          </button>
+        `;
+      }).join('');
+
+      const eventsHtml = currentDayObj.events.map((ev, idx) => {
+        const isExpanded = state.expandedEventIds.has(ev.id);
+        const catColors = {
+          Food: 'bg-terracotta-100 text-terracotta-600 dark:bg-terracotta-500/20 dark:text-terracotta-400',
+          Explore: 'bg-jungle-100 text-jungle-800 dark:bg-jungle-500/20 dark:text-jungle-400',
+          Culture: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+          Transit: 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300',
+          Flight: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300',
+          Stay: 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300',
+          Relax: 'bg-teal-100 text-teal-800 dark:bg-teal-500/20 dark:text-teal-300',
+          Event: 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300',
+        };
+        const badgeStyle = catColors[ev.category] || catColors.Explore;
+
+        return `
+          <div class="relative pl-6 pb-4 last:pb-0 animate-in" style="animation-delay: ${idx * 35}ms">
+            <!-- Vertical Timeline Line -->
+            ${idx !== currentDayObj.events.length - 1 ? `<div class="absolute left-[9px] top-6 bottom-0 w-[2px] bg-sand-200 dark:bg-oled-border"></div>` : ''}
+            <!-- Timeline Node -->
+            <div class="absolute left-0 top-3.5 w-5 h-5 rounded-full flex items-center justify-center ${ev.highlight ? 'bg-terracotta-500 ring-4 ring-terracotta-500/20' : 'bg-jungle-700 dark:bg-jungle-500'}">
+              <div class="w-2 h-2 rounded-full bg-white"></div>
+            </div>
+
+            <!-- Event Card -->
+            <div class="bg-white dark:bg-oled-card rounded-[24px] p-4 border ${ev.highlight ? 'border-terracotta-400/50 dark:border-terracotta-500/40' : 'border-sand-200/80 dark:border-oled-border'} shadow-oneui dark:shadow-oneui-dark">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-sand-100 dark:bg-oled-elevated text-stone-800 dark:text-stone-200">
+                    ${ev.time}
+                  </span>
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badgeStyle}">
+                    ${ev.category}
+                  </span>
+                  ${ev.highlight ? `<span class="text-[10px] font-bold uppercase tracking-wider text-terracotta-600 dark:text-terracotta-400">★ Key</span>` : ''}
+                </div>
+
+                <div class="flex items-center gap-1">
+                  <button onclick="openEditEventModal(${currentDayObj.originalIndex}, '${ev.id}')" aria-label="Edit Event"
+                    class="w-8 h-8 rounded-xl bg-sand-100 dark:bg-oled-elevated flex items-center justify-center text-stone-500 dark:text-stone-400 tap-scale">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <h3 class="font-display font-bold text-[15.5px] leading-snug text-stone-900 dark:text-white mt-2">
+                ${ev.title}
+              </h3>
+
+              <!-- Location Pin Row -->
+              <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-sand-100 dark:border-oled-border/70">
+                <div class="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400 min-w-0">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-terracotta-500 shrink-0"></i>
+                  <span class="truncate">${ev.locationName}</span>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${ev.pinId ? `
+                    <button onclick="jumpToPinOnMap('${ev.pinId}')"
+                      class="px-2.5 py-1 rounded-xl bg-jungle-50 dark:bg-jungle-900/40 text-jungle-700 dark:text-jungle-300 text-[11px] font-semibold flex items-center gap-1 tap-scale">
+                      <i data-lucide="navigation" class="w-3 h-3"></i> Map
+                    </button>
+                  ` : ''}
+                  <button onclick="toggleEventNotes('${ev.id}')"
+                    class="px-2.5 py-1 rounded-xl bg-sand-100 dark:bg-oled-elevated text-stone-700 dark:text-stone-300 text-[11px] font-semibold flex items-center gap-1 tap-scale">
+                    <span>Details</span>
+                    <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3 h-3"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Expandable Little Details & Insider Notes -->
+              ${isExpanded ? `
+                <div class="mt-3 p-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated/90 border border-sand-200/70 dark:border-oled-border text-xs leading-relaxed text-stone-700 dark:text-stone-300">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10px] font-mono uppercase tracking-wider font-bold text-jungle-700 dark:text-jungle-400">Little Details & Tips</span>
+                    <button onclick="openEditEventModal(${currentDayObj.originalIndex}, '${ev.id}')" class="text-[11px] text-terracotta-600 dark:text-terracotta-400 font-semibold">+ Edit note</button>
+                  </div>
+                  <p>${ev.notes || 'No extra notes added yet.'}</p>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <!-- Horizontal Scrollable Day Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 mb-3">
+          ${dayChipsHtml}
+        </div>
+
+        <!-- Day Header Banner -->
+        <div class="bg-gradient-to-br from-jungle-800 to-jungle-950 dark:from-oled-elevated dark:to-oled-card rounded-[26px] p-4 mb-4 text-white border border-jungle-700/40 dark:border-oled-border shadow-oneui">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-jungle-200 dark:text-jungle-400">${currentDayObj.fullDate}</span>
+              <h2 class="font-display font-extrabold text-lg leading-tight mt-0.5">${currentDayObj.theme}</h2>
+            </div>
+            <button onclick="openAddEventModal(${currentDayObj.originalIndex})"
+              class="px-3.5 py-2.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md tap-scale shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Stop
+            </button>
+          </div>
+          <div class="flex items-center gap-3 mt-2.5 pt-2.5 border-t border-white/10 text-xs text-jungle-100 dark:text-stone-400">
+            <span class="flex items-center gap-1"><i data-lucide="map" class="w-3.5 h-3.5 text-terracotta-400"></i> ${currentDayObj.city}</span>
+            <span>•</span>
+            <span>${currentDayObj.events.length} scheduled stops</span>
+          </div>
+        </div>
+
+        <!-- Timeline Cards -->
+        <div class="space-y-1">
+          ${eventsHtml}
+        </div>
+      `;
+    }
+
+    function selectDay(idx) {
+      state.selectedDayIndex = idx;
+      renderActiveTab();
+    }
+
+    function scrollSelectedDayIntoView() {
+      const el = document.getElementById(`day-chip-${state.selectedDayIndex}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
+
+    function toggleEventNotes(eventId) {
+      if (state.expandedEventIds.has(eventId)) {
+        state.expandedEventIds.delete(eventId);
+      } else {
+        state.expandedEventIds.add(eventId);
+      }
+      renderActiveTab();
+    }
+
+    function jumpToPinOnMap(pinId) {
+      const trip = getActiveTrip();
+      const pin = trip.pins.find(p => p.id === pinId);
+      if (pin) {
+        state.selectedDestination = pin.city;
+        renderHeader();
+      }
+      setActiveTab('map');
+      setTimeout(() => {
+        if (mapInstance && pin) {
+          mapInstance.flyTo([pin.lat, pin.lng], 15, { duration: 0.9 });
+          openPinPopupById(pin.id);
+        }
+      }, 250);
+    }
+
+    // =========================================================================
+    // 6. TAB 2: INTERACTIVE MAP & IDEA ROUTES BUILDER
+    // =========================================================================
+    let markerLookup = {};
+
+    function renderMapView() {
+      const trip = getActiveTrip();
+      const visibleRoutes = trip.ideaRoutes.filter(r =>
+        state.selectedDestination === 'All' || r.city === state.selectedDestination
+      );
+
+      const activeRoute = !state.isCustomRouteMode
+        ? (visibleRoutes.find(r => r.id === state.activeRouteId) || visibleRoutes[0] || null)
+        : null;
+
+      if (activeRoute && !state.isCustomRouteMode) {
+        state.activeRouteId = activeRoute.id;
+      }
+
+      const routePinIds = state.isCustomRouteMode
+        ? state.customRoutePinIds
+        : (activeRoute ? activeRoute.pinIds : []);
+
+      const routePins = routePinIds
+        .map(id => trip.pins.find(p => p.id === id))
+        .filter(Boolean);
+
+      const stats = calculateRouteStats(routePins, activeRoute ? activeRoute.mode : 'Walk / Grab');
+
+      return `
+        <!-- Top Map Action Strip -->
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleDropPinMode()"
+              class="px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 tap-scale border transition-all ${
+                state.dropPinMode
+                  ? 'bg-terracotta-500 text-white border-terracotta-500 shadow-md'
+                  : 'bg-white dark:bg-oled-card text-stone-800 dark:text-stone-200 border-sand-200 dark:border-oled-border'
+              }">
+              <i data-lucide="map-pin-plus" class="w-4 h-4"></i>
+              <span>${state.dropPinMode ? 'Tap Map to Pin!' : 'Drop Pin'}</span>
+            </button>
+            <button onclick="openAddPinManualModal()"
+              class="px-3 py-2 rounded-2xl text-xs font-semibold bg-white dark:bg-oled-card text-stone-700 dark:text-stone-300 border border-sand-200 dark:border-oled-border flex items-center gap-1 tap-scale">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Coords
+            </button>
+          </div>
+
+          <button onclick="toggleCustomRouteMode()"
+            class="px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 tap-scale transition-all ${
+              state.isCustomRouteMode
+                ? 'bg-jungle-700 text-white shadow-md'
+                : 'bg-jungle-50 dark:bg-jungle-900/40 text-jungle-800 dark:text-jungle-300 border border-jungle-200 dark:border-jungle-800'
+            }">
+            <i data-lucide="route" class="w-4 h-4"></i>
+            <span>${state.isCustomRouteMode ? 'Custom Builder ON' : 'Build Route'}</span>
+          </button>
+        </div>
+
+        <!-- Interactive Leaflet Map Container -->
+        <div class="relative rounded-[28px] overflow-hidden border border-sand-200 dark:border-oled-border shadow-oneui mb-4">
+          <div id="trip-map" class="w-full h-[330px] z-10 bg-sand-200 dark:bg-oled-elevated"></div>
+
+          <!-- Floating City Quick-Zoom Pills inside Map -->
+          <div class="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-1.5 pointer-events-none">
+            <div class="flex items-center gap-1.5 pointer-events-auto overflow-x-auto no-scrollbar">
+              <button onclick="zoomToCity('Penang')" class="px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-oled-card/95 backdrop-blur text-[11px] font-bold shadow border border-sand-200 dark:border-oled-border tap-scale">🇲🇾 Penang</button>
+              <button onclick="zoomToCity('Kuala Lumpur')" class="px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-oled-card/95 backdrop-blur text-[11px] font-bold shadow border border-sand-200 dark:border-oled-border tap-scale">🇲🇾 KL</button>
+              <button onclick="zoomToCity('Bangkok')" class="px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-oled-card/95 backdrop-blur text-[11px] font-bold shadow border border-sand-200 dark:border-oled-border tap-scale">🇹🇭 Bangkok</button>
+            </div>
+            <button onclick="fitAllVisiblePins()" title="Fit Pins" class="pointer-events-auto w-8 h-8 rounded-xl bg-white/95 dark:bg-oled-card/95 backdrop-blur flex items-center justify-center shadow border border-sand-200 dark:border-oled-border tap-scale shrink-0">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- IDEA ROUTES SECTION -->
+        <div class="bg-white dark:bg-oled-card rounded-[26px] p-4 border border-sand-200/80 dark:border-oled-border shadow-oneui">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider font-bold text-terracotta-600 dark:text-terracotta-400">Idea Routes & Trails</span>
+              <h3 class="font-display font-extrabold text-base text-stone-900 dark:text-white">
+                ${state.isCustomRouteMode ? 'Custom Route Builder' : 'Curated Route Presets'}
+              </h3>
+            </div>
+            ${state.isCustomRouteMode && state.customRoutePinIds.length > 0 ? `
+              <div class="flex items-center gap-1.5">
+                <button onclick="clearCustomRoute()" class="px-2.5 py-1.5 rounded-xl bg-sand-100 dark:bg-oled-elevated text-xs font-semibold text-stone-600 dark:text-stone-300 tap-scale">Clear</button>
+                <button onclick="saveCustomRouteAsPreset()" class="px-2.5 py-1.5 rounded-xl bg-jungle-700 text-white text-xs font-bold tap-scale">Save</button>
+              </div>
+            ` : ''}
+          </div>
+
+          ${!state.isCustomRouteMode ? `
+            <!-- Curated Route Preset Chips -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+              ${visibleRoutes.map(r => {
+                const isSel = activeRoute && r.id === activeRoute.id;
+                return `
+                  <button onclick="selectIdeaRoute('${r.id}')"
+                    class="px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap tap-scale border transition-all ${
+                      isSel
+                        ? 'bg-stone-900 text-white border-stone-900 dark:bg-white dark:text-stone-900'
+                        : 'bg-sand-50 dark:bg-oled-elevated text-stone-700 dark:text-stone-300 border-sand-200 dark:border-oled-border'
+                    }">
+                    ${r.name}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <p class="text-xs text-stone-500 dark:text-stone-400 mb-3 bg-sand-50 dark:bg-oled-elevated p-2.5 rounded-xl">
+              Tap pins on the map (or select below) in the exact order you want to visit them to draw your custom polyline route!
+            </p>
+            <div class="flex flex-wrap gap-1.5 mb-3 max-h-28 overflow-y-auto">
+              ${trip.pins
+                .filter(p => state.selectedDestination === 'All' || p.city === state.selectedDestination)
+                .map(p => {
+                  const idx = state.customRoutePinIds.indexOf(p.id);
+                  const included = idx !== -1;
+                  return `
+                    <button onclick="togglePinInCustomRoute('${p.id}')"
+                      class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border tap-scale ${
+                        included
+                          ? 'bg-terracotta-500 text-white border-terracotta-500'
+                          : 'bg-sand-50 dark:bg-oled-elevated text-stone-700 dark:text-stone-300 border-sand-200 dark:border-oled-border'
+                      }">
+                      ${included ? `#${idx + 1} ` : '+ '}${p.name}
+                    </button>
+                  `;
+                }).join('')}
+            </div>
+          `}
+
+          <!-- Active Route Summary & Step-by-Step Legs -->
+          ${routePins.length > 0 ? `
+            <div class="p-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated/80 border border-sand-200/70 dark:border-oled-border mb-3">
+              ${activeRoute && !state.isCustomRouteMode ? `<p class="text-xs text-stone-600 dark:text-stone-300 mb-2">${activeRoute.description}</p>` : ''}
+              <div class="flex items-center gap-3 text-xs font-mono font-bold text-jungle-800 dark:text-jungle-300">
+                <span class="flex items-center gap-1"><i data-lucide="footprints" class="w-3.5 h-3.5"></i> ${stats.distanceKm} km</span>
+                <span>•</span>
+                <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ~${stats.estMinutes} mins</span>
+                <span>•</span>
+                <span>${routePins.length} stops</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              ${routePins.map((pin, i) => `
+                <div onclick="focusPin('${pin.id}')" class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-sand-50/70 dark:bg-oled-elevated/50 hover:bg-sand-100 dark:hover:bg-oled-elevated cursor-pointer tap-scale">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-6 h-6 rounded-full bg-terracotta-500 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                      ${i + 1}
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-stone-900 dark:text-white truncate">${pin.name}</div>
+                      <div class="text-[11px] text-stone-500 dark:text-stone-400 truncate">${pin.notes}</div>
+                    </div>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-stone-400 shrink-0"></i>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="text-center py-6 text-xs text-stone-500">Select 2 or more pins to visualize your idea route.</div>
+          `}
+        </div>
+      `;
+    }
+
+    function initLeafletMap() {
+      const container = document.getElementById('trip-map');
+      if (!container) return;
+
+      if (mapInstance) {
+        mapInstance.remove();
+        mapInstance = null;
+      }
+
+      mapInstance = L.map('trip-map', {
+        zoomControl: false,
+        attributionControl: false
+      }).setView([5.414, 100.33], 13);
+
+      updateMapTiles();
+
+      markersLayer = L.layerGroup().addTo(mapInstance);
+      routeLayer = L.layerGroup().addTo(mapInstance);
+
+      mapInstance.on('click', function (e) {
+        if (state.dropPinMode) {
+          state.dropPinMode = false;
+          openNewDroppedPinModal(e.latlng.lat.toFixed(5), e.latlng.lng.toFixed(5));
+        }
+      });
+
+      renderMapMarkersAndPolylines(true);
+    }
+
+    function updateMapTiles() {
+      if (!mapInstance) return;
+      if (tileLayer) mapInstance.removeLayer(tileLayer);
+      const url = state.darkMode
+        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+      tileLayer = L.tileLayer(url, { maxZoom: 19 }).addTo(mapInstance);
+    }
+
+    function renderMapMarkersAndPolylines(shouldFitBounds = false) {
+      if (!mapInstance || !markersLayer || !routeLayer) return;
+      markersLayer.clearLayers();
+      routeLayer.clearLayers();
+      markerLookup = {};
+
+      const trip = getActiveTrip();
+      const visiblePins = trip.pins.filter(p =>
+        state.selectedDestination === 'All' || p.city === state.selectedDestination
+      );
+
+      const activeRoute = !state.isCustomRouteMode
+        ? (trip.ideaRoutes.find(r => r.id === state.activeRouteId) || trip.ideaRoutes[0])
+        : null;
+
+      const activePinSequence = state.isCustomRouteMode
+        ? state.customRoutePinIds
+        : (activeRoute ? activeRoute.pinIds : []);
+
+      const routeCoords = [];
+
+      visiblePins.forEach(pin => {
+        const routeOrderIdx = activePinSequence.indexOf(pin.id);
+        const isInRoute = routeOrderIdx !== -1;
+
+        const bgColor = isInRoute
+          ? (activeRoute && !state.isCustomRouteMode ? activeRoute.color : '#E05A36')
+          : (pin.category === 'Stay' ? '#7C3AED' : pin.category === 'Food' ? '#E05A36' : '#047857');
+
+        const labelText = isInRoute ? `${routeOrderIdx + 1}` : '•';
+
+        const icon = L.divIcon({
+          className: 'custom-pin-wrapper',
+          html: `<div class="pin-dot ${isInRoute ? 'route-active' : ''}" style="background:${bgColor}"><span>${labelText}</span></div>`,
+          iconSize: [36, 36],
+          iconAnchor: [18, 36],
+          popupAnchor: [0, -34]
+        });
+
+        const marker = L.marker([pin.lat, pin.lng], { icon }).addTo(markersLayer);
+        markerLookup[pin.id] = marker;
+
+        const popupHtml = `
+          <div class="min-w-[190px]">
+            <div class="text-[10px] font-mono uppercase font-bold text-emerald-600 dark:text-emerald-400">${pin.city} • ${pin.category}</div>
+            <div class="font-bold text-sm mt-0.5">${pin.name}</div>
+            <p class="text-xs opacity-80 mt-1 leading-snug">${pin.notes || ''}</p>
+            <div class="mt-2.5 flex items-center gap-1.5">
+              <button onclick="togglePinInCustomRoute('${pin.id}')"
+                class="px-2.5 py-1 rounded-lg bg-orange-600 text-white text-[11px] font-bold">
+                ${isInRoute && state.isCustomRouteMode ? 'Remove from Route' : '+ Add to Route'}
+              </button>
+              <button onclick="deleteCustomPin('${pin.id}')"
+                class="px-2 py-1 rounded-lg bg-stone-200 dark:bg-stone-700 text-[11px] font-semibold">
+                Delete
+              </button>
+            </div>
+          </div>
+        `;
+        marker.bindPopup(popupHtml);
+
+        marker.on('click', () => {
+          if (state.isCustomRouteMode) {
+            togglePinInCustomRoute(pin.id);
+          }
+        });
+      });
+
+      // Build ordered polyline coordinates
+      activePinSequence.forEach(pid => {
+        const p = trip.pins.find(item => item.id === pid);
+        if (p) routeCoords.push([p.lat, p.lng]);
+      });
+
+      if (routeCoords.length >= 2) {
+        const lineColor = (activeRoute && !state.isCustomRouteMode) ? activeRoute.color : '#E05A36';
+        L.polyline(routeCoords, {
+          color: lineColor,
+          weight: 4.5,
+          opacity: 0.9,
+          dashArray: '8, 8',
+          lineCap: 'round'
+        }).addTo(routeLayer);
+      }
+
+      if (shouldFitBounds) {
+        if (routeCoords.length >= 2) {
+          mapInstance.fitBounds(L.latLngBounds(routeCoords), { padding: [45, 45] });
+        } else if (visiblePins.length > 0) {
+          const bounds = L.latLngBounds(visiblePins.map(p => [p.lat, p.lng]));
+          mapInstance.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+        }
+      }
+    }
+
+    function calculateRouteStats(pins, mode) {
+      if (pins.length < 2) return { distanceKm: '0.0', estMinutes: 0 };
+      let totalKm = 0;
+      for (let i = 0; i < pins.length - 1; i++) {
+        totalKm += haversineKm(pins[i].lat, pins[i].lng, pins[i + 1].lat, pins[i + 1].lng);
+      }
+      // Adjust road tortuosity factor 1.28x
+      const roadKm = totalKm * 1.28;
+      const speedKmh = mode.toLowerCase().includes('walk') && roadKm < 4 ? 4.5 : 22;
+      const mins = Math.max(8, Math.round((roadKm / speedKmh) * 60) + (pins.length - 1) * 4);
+      return { distanceKm: roadKm.toFixed(1), estMinutes: mins };
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function selectIdeaRoute(routeId) {
+      state.isCustomRouteMode = false;
+      state.activeRouteId = routeId;
+      renderActiveTab();
+    }
+
+    function toggleCustomRouteMode() {
+      state.isCustomRouteMode = !state.isCustomRouteMode;
+      if (state.isCustomRouteMode && state.customRoutePinIds.length === 0) {
+        const trip = getActiveTrip();
+        const curr = trip.ideaRoutes.find(r => r.id === state.activeRouteId);
+        if (curr) state.customRoutePinIds = [...curr.pinIds];
+      }
+      renderActiveTab();
+    }
+
+    function togglePinInCustomRoute(pinId) {
+      state.isCustomRouteMode = true;
+      const idx = state.customRoutePinIds.indexOf(pinId);
+      if (idx === -1) {
+        state.customRoutePinIds.push(pinId);
+      } else {
+        state.customRoutePinIds.splice(idx, 1);
+      }
+      renderActiveTab();
+    }
+
+    function clearCustomRoute() {
+      state.customRoutePinIds = [];
+      renderActiveTab();
+    }
+
+    function saveCustomRouteAsPreset() {
+      if (state.customRoutePinIds.length < 2) {
+        showToast('Select at least 2 pins first');
+        return;
+      }
+      const trip = getActiveTrip();
+      const firstPin = trip.pins.find(p => p.id === state.customRoutePinIds[0]);
+      const city = firstPin ? firstPin.city : 'Penang';
+      const newId = 'route-custom-' + Date.now();
+      trip.ideaRoutes.unshift({
+        id: newId,
+        name: `${city} Custom Route (${state.customRoutePinIds.length} Stops)`,
+        city,
+        mode: 'Walk / Grab',
+        color: '#E05A36',
+        description: 'Custom curated route built on WanderS25.',
+        pinIds: [...state.customRoutePinIds]
+      });
+      state.isCustomRouteMode = false;
+      state.activeRouteId = newId;
+      saveState();
+      renderActiveTab();
+      showToast('Custom Idea Route Saved!');
+    }
+
+    function toggleDropPinMode() {
+      state.dropPinMode = !state.dropPinMode;
+      renderActiveTab();
+      if (state.dropPinMode) showToast('Tap anywhere on the map to drop a pin');
+    }
+
+    function zoomToCity(city) {
+      if (!mapInstance) return;
+      const centers = {
+        'Penang': [5.4145, 100.3292, 13],
+        'Kuala Lumpur': [3.1480, 101.7020, 13],
+        'Bangkok': [13.7520, 100.5150, 12]
+      };
+      const c = centers[city];
+      if (c) mapInstance.flyTo([c[0], c[1]], c[2], { duration: 0.8 });
+    }
+
+    function fitAllVisiblePins() {
+      renderMapMarkersAndPolylines(true);
+    }
+
+    function focusPin(pinId) {
+      const trip = getActiveTrip();
+      const pin = trip.pins.find(p => p.id === pinId);
+      if (pin && mapInstance) {
+        mapInstance.flyTo([pin.lat, pin.lng], 15, { duration: 0.7 });
+        openPinPopupById(pinId);
+      }
+    }
+
+    function openPinPopupById(pinId) {
+      if (markerLookup[pinId]) {
+        markerLookup[pinId].openPopup();
+      }
+    }
+
+    function deleteCustomPin(pinId) {
+      const trip = getActiveTrip();
+      trip.pins = trip.pins.filter(p => p.id !== pinId);
+      state.customRoutePinIds = state.customRoutePinIds.filter(id => id !== pinId);
+      saveState();
+      renderActiveTab();
+      showToast('Pin removed');
+    }
+
+    // =========================================================================
+    // 7. TAB 3: STAYS VAULT & IDEAS BUCKET LIST
+    // =========================================================================
+    function renderIdeasAndStaysView() {
+      const trip = getActiveTrip();
+      const filteredStays = trip.stays.filter(s =>
+        state.selectedDestination === 'All' || s.city === state.selectedDestination
+      );
+
+      const filteredIdeas = trip.ideas.filter(idea => {
+        const destMatch = state.selectedDestination === 'All' || idea.city === state.selectedDestination;
+        const statusMatch = state.ideasFilter === 'All' || idea.status === state.ideasFilter;
+        return destMatch && statusMatch;
+      });
+
+      return `
+        <!-- STAYS VAULT -->
+        <section class="mb-6">
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider font-bold text-jungle-700 dark:text-jungle-400">Booked Accommodations</span>
+              <h2 class="font-display font-extrabold text-lg text-stone-900 dark:text-white">Stays Vault</h2>
+            </div>
+            <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-jungle-100 text-jungle-800 dark:bg-jungle-900/50 dark:text-jungle-300">
+              12 Nights Total
+            </span>
+          </div>
+
+          <div class="space-y-3">
+            ${filteredStays.map(stay => `
+              <div class="bg-white dark:bg-oled-card rounded-[26px] p-4 border border-sand-200/80 dark:border-oled-border shadow-oneui animate-in">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300">
+                      ${stay.city}
+                    </span>
+                    <h3 class="font-display font-bold text-[15px] text-stone-900 dark:text-white mt-1.5 leading-snug">
+                      ${stay.title}
+                    </h3>
+                    <p class="text-xs font-mono text-stone-500 dark:text-stone-400 mt-0.5">${stay.dates}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="font-mono font-extrabold text-sm text-jungle-700 dark:text-jungle-400">$${stay.perPersonNight.toFixed(2)}</div>
+                    <div class="text-[10px] text-stone-400">pp / night</div>
+                  </div>
+                </div>
+
+                <div class="mt-2.5 text-xs text-stone-600 dark:text-stone-300 flex items-center gap-1.5">
+                  <i data-lucide="bed-double" class="w-3.5 h-3.5 text-stone-400 shrink-0"></i>
+                  <span>${stay.beds}</span>
+                </div>
+
+                <!-- Amenities Pills -->
+                <div class="flex flex-wrap gap-1.5 mt-2.5">
+                  ${stay.amenities.map(a => `
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-sand-100 dark:bg-oled-elevated text-stone-700 dark:text-stone-300">
+                      ${a}
+                    </span>
+                  `).join('')}
+                </div>
+
+                <!-- Editable Check-In Notes -->
+                <div class="mt-3 pt-2.5 border-t border-sand-100 dark:border-oled-border flex items-center justify-between gap-2">
+                  <p class="text-[11px] text-stone-500 dark:text-stone-400 italic truncate">${stay.notes}</p>
+                  <button onclick="openEditStayNoteModal('${stay.id}')"
+                    class="px-2.5 py-1.5 rounded-xl bg-sand-100 dark:bg-oled-elevated text-[11px] font-bold text-stone-700 dark:text-stone-200 shrink-0 tap-scale">
+                    Edit Note
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- IDEAS & BUCKET LIST -->
+        <section>
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider font-bold text-terracotta-600 dark:text-terracotta-400">Shortlist & Research</span>
+              <h2 class="font-display font-extrabold text-lg text-stone-900 dark:text-white">Ideas & Bucket List</h2>
+            </div>
+            <button onclick="openAddIdeaModal()"
+              class="px-3 py-2 rounded-2xl bg-terracotta-500 text-white text-xs font-bold flex items-center gap-1 shadow-sm tap-scale">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Idea
+            </button>
+          </div>
+
+          <!-- Status Filter Tabs -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3">
+            ${['All', 'Must Visit', 'Considering', 'Optional'].map(st => `
+              <button onclick="setIdeasFilter('${st}')"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap tap-scale border ${
+                  state.ideasFilter === st
+                    ? 'bg-stone-900 text-white border-stone-900 dark:bg-white dark:text-stone-900'
+                    : 'bg-white dark:bg-oled-card text-stone-600 dark:text-stone-300 border-sand-200 dark:border-oled-border'
+                }">
+                ${st}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-2.5">
+            ${filteredIdeas.map(idea => {
+              const statusColors = {
+                'Must Visit': 'bg-terracotta-100 text-terracotta-700 dark:bg-terracotta-500/20 dark:text-terracotta-300',
+                'Considering': 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+                'Optional': 'bg-stone-200 text-stone-700 dark:bg-stone-700 dark:text-stone-300'
+              };
+              return `
+                <div class="bg-white dark:bg-oled-card rounded-[24px] p-4 border border-sand-200/80 dark:border-oled-border shadow-oneui">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${statusColors[idea.status] || statusColors['Considering']}">
+                        ${idea.status}
+                      </span>
+                      <span class="text-[11px] font-mono text-stone-500 dark:text-stone-400">${idea.city}</span>
+                    </div>
+
+                    <!-- Cycle Status Button -->
+                    <button onclick="cycleIdeaStatus('${idea.id}')" title="Switch Priority Status"
+                      class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-sand-100 dark:bg-oled-elevated text-stone-600 dark:text-stone-300 tap-scale">
+                      Switch Status
+                    </button>
+                  </div>
+
+                  <h3 class="font-display font-bold text-[15px] text-stone-900 dark:text-white mt-2">${idea.title}</h3>
+                  <p class="text-xs text-stone-600 dark:text-stone-300 mt-1 leading-relaxed">${idea.notes}</p>
+
+                  <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-sand-100 dark:border-oled-border">
+                    <span class="text-[11px] font-mono text-amber-700 dark:text-amber-400 truncate">
+                      🎫 ${idea.bookingReq}
+                    </span>
+                    <button onclick="openPromoteIdeaModal('${idea.id}')"
+                      class="px-3 py-1.5 rounded-xl bg-jungle-700 text-white text-[11px] font-bold flex items-center gap-1 shrink-0 tap-scale">
+                      <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Add to Plan
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function setIdeasFilter(f) {
+      state.ideasFilter = f;
+      renderActiveTab();
+    }
+
+    function cycleIdeaStatus(ideaId) {
+      const trip = getActiveTrip();
+      const idea = trip.ideas.find(i => i.id === ideaId);
+      if (!idea) return;
+      const order = ['Must Visit', 'Considering', 'Optional'];
+      idea.status = order[(order.indexOf(idea.status) + 1) % order.length];
+      saveState();
+      renderActiveTab();
+      showToast(`Status: ${idea.status}`);
+    }
+
+    // =========================================================================
+    // 8. TAB 4: PACKING CHECKLIST WITH PROGRESS RING
+    // =========================================================================
+    function renderPackingView() {
+      const trip = getActiveTrip();
+      const total = trip.packing.length;
+      const packedCount = trip.packing.filter(i => i.packed).length;
+      const pct = total ? Math.round((packedCount / total) * 100) : 0;
+
+      // SVG Ring Math
+      const radius = 26;
+      const circumference = 2 * Math.PI * radius;
+      const offset = circumference - (pct / 100) * circumference;
+
+      const filteredItems = trip.packing.filter(item =>
+        state.packFilter === 'All' || item.category === state.packFilter
+      );
+
+      return `
+        <!-- Progress Header Card -->
+        <div class="bg-white dark:bg-oled-card rounded-[26px] p-4 border border-sand-200/80 dark:border-oled-border shadow-oneui mb-4 flex items-center justify-between gap-4">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-wider font-bold text-jungle-700 dark:text-jungle-400">Ready for S25 Ultra & Carry-On</span>
+            <h2 class="font-display font-extrabold text-lg text-stone-900 dark:text-white mt-0.5">Packing Checklist</h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+              <span class="font-mono font-bold text-stone-900 dark:text-white">${packedCount}</span> of <span class="font-mono font-bold">${total}</span> items packed
+            </p>
+          </div>
+
+          <!-- Progress Ring -->
+          <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+            <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="${radius}" stroke-width="6" class="fill-none stroke-sand-200 dark:stroke-oled-elevated" />
+              <circle cx="32" cy="32" r="${radius}" stroke-width="6" stroke-linecap="round"
+                stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+                class="fill-none stroke-jungle-600 transition-all duration-500" />
+            </svg>
+            <span class="absolute font-mono text-xs font-extrabold text-stone-900 dark:text-white">${pct}%</span>
+          </div>
+        </div>
+
+        <!-- Quick Add Item Bar -->
+        <form onsubmit="handleAddPackingItem(event)" class="flex items-center gap-2 mb-3">
+          <input id="new-pack-input" type="text" placeholder="Add item (e.g. AirTag, Neck Pillow)..." required
+            class="flex-1 h-11 px-4 rounded-2xl bg-white dark:bg-oled-card border border-sand-200 dark:border-oled-border text-xs font-medium focus:outline-none focus:border-jungle-600" />
+          <select id="new-pack-cat" class="h-11 px-3 rounded-2xl bg-white dark:bg-oled-card border border-sand-200 dark:border-oled-border text-xs font-semibold">
+            <option value="Essentials">Essentials</option>
+            <option value="Clothes">Clothes</option>
+            <option value="Others">Others</option>
+          </select>
+          <button type="submit" class="h-11 px-4 rounded-2xl bg-jungle-700 text-white text-xs font-bold tap-scale shrink-0">
+            Add
+          </button>
+        </form>
+
+        <!-- Category Filter Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3">
+          ${['All', 'Essentials', 'Clothes', 'Others'].map(cat => {
+            const count = cat === 'All' ? total : trip.packing.filter(i => i.category === cat).length;
+            return `
+              <button onclick="setPackFilter('${cat}')"
+                class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap tap-scale border ${
+                  state.packFilter === cat
+                    ? 'bg-stone-900 text-white border-stone-900 dark:bg-white dark:text-stone-900'
+                    : 'bg-white dark:bg-oled-card text-stone-600 dark:text-stone-300 border-sand-200 dark:border-oled-border'
+                }">
+                ${cat} (${count})
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Checklist Items -->
+        <div class="space-y-2">
+          ${filteredItems.map(item => `
+            <div onclick="togglePackItem('${item.id}')"
+              class="flex items-center justify-between gap-3 p-3.5 rounded-[20px] bg-white dark:bg-oled-card border border-sand-200/80 dark:border-oled-border cursor-pointer tap-scale transition-all ${item.packed ? 'opacity-65' : ''}">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-6 h-6 rounded-xl flex items-center justify-center border-2 transition-colors shrink-0 ${
+                  item.packed
+                    ? 'bg-jungle-600 border-jungle-600 text-white'
+                    : 'border-stone-300 dark:border-stone-600'
+                }">
+                  ${item.packed ? `<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>` : ''}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[13px] font-semibold leading-snug ${item.packed ? 'line-through text-stone-400' : 'text-stone-900 dark:text-white'}">
+                    ${item.name}
+                  </div>
+                  <div class="text-[10px] font-mono text-stone-400">${item.category}</div>
+                </div>
+              </div>
+              <button onclick="event.stopPropagation(); deletePackItem('${item.id}')" aria-label="Delete item"
+                class="w-8 h-8 rounded-xl flex items-center justify-center text-stone-400 hover:text-rose-500">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function setPackFilter(cat) {
+      state.packFilter = cat;
+      renderActiveTab();
+    }
+
+    function togglePackItem(id) {
+      const trip = getActiveTrip();
+      const item = trip.packing.find(i => i.id === id);
+      if (item) {
+        item.packed = !item.packed;
+        saveState();
+        renderActiveTab();
+      }
+    }
+
+    function handleAddPackingItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-pack-input');
+      const cat = document.getElementById('new-pack-cat').value;
+      const val = input.value.trim();
+      if (!val) return;
+      const trip = getActiveTrip();
+      trip.packing.unshift({
+        id: 'pk-' + Date.now(),
+        category: cat,
+        name: val,
+        packed: false
+      });
+      saveState();
+      renderActiveTab();
+      showToast('Added to packing list');
+    }
+
+    function deletePackItem(id) {
+      const trip = getActiveTrip();
+      trip.packing = trip.packing.filter(i => i.id !== id);
+      saveState();
+      renderActiveTab();
+    }
+
+    // =========================================================================
+    // 9. TAB 5: BUDGET, SPLITS & POTENTIAL SPENDING
+    // =========================================================================
+    function renderBudgetView() {
+      const trip = getActiveTrip();
+      const b = trip.budget;
+      const totalLogged = b.loggedExpenses.reduce((sum, e) => sum + e.amount, 0);
+      const totalPotential = b.potentialSpending.reduce((sum, p) => sum + p.amount, 0);
+
+      return `
+        <!-- Hero Settlement & Per-Person Summary Card -->
+        <div class="bg-gradient-to-br from-stone-900 to-stone-800 dark:from-oled-elevated dark:to-oled-card rounded-[28px] p-5 text-white border border-stone-700/50 dark:border-oled-border shadow-oneui mb-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-jungle-400 font-bold">Pre-Trip Booked & Split Summary</span>
+              <div class="font-mono font-extrabold text-3xl mt-1">$${b.settlementSummary.perPersonAvg.toFixed(2)}</div>
+              <div class="text-xs text-stone-300 mt-0.5">Average booked cost per person (${b.currency})</div>
+            </div>
+            <button onclick="openAddExpenseModal()"
+              class="px-3.5 py-2.5 rounded-2xl bg-terracotta-500 text-white text-xs font-bold flex items-center gap-1.5 shadow tap-scale shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i> Expense
+            </button>
+          </div>
+
+          <!-- Jarry vs Dan Settlement Pill -->
+          <div class="mt-4 p-3 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-jungle-500/20 text-jungle-300 flex items-center justify-center shrink-0">
+                <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white">Settlement Balance</div>
+                <div class="text-[11px] text-stone-300">${b.settlementSummary.note}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] uppercase font-mono text-jungle-300">${b.settlementSummary.creditor} gets back</div>
+              <div class="font-mono font-extrabold text-base text-jungle-400">+$${b.settlementSummary.amountOwedToCreditor.toFixed(2)}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- On-the-Road Potential Spending Estimates -->
+        <section class="mb-5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-display font-extrabold text-base text-stone-900 dark:text-white">Potential On-Trip Spending</h3>
+            <span class="font-mono text-xs font-bold text-terracotta-600 dark:text-terracotta-400">$${totalPotential.toFixed(2)} est. pp</span>
+          </div>
+          <div class="grid grid-cols-1 gap-2.5">
+            ${b.potentialSpending.map(pot => `
+              <div class="bg-white dark:bg-oled-card rounded-[22px] p-3.5 border border-sand-200/80 dark:border-oled-border">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-stone-900 dark:text-white">${pot.region}</span>
+                  <span class="font-mono font-extrabold text-sm text-terracotta-600 dark:text-terracotta-400">$${pot.amount.toFixed(2)}</span>
+                </div>
+                <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1 leading-relaxed">${pot.breakdown}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Logged Expenses Breakdown -->
+        <section>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-display font-extrabold text-base text-stone-900 dark:text-white">Logged Group Expenses</h3>
+            <span class="font-mono text-xs font-semibold text-stone-500">Total: $${totalLogged.toFixed(2)}</span>
+          </div>
+
+          <div class="space-y-2">
+            ${b.loggedExpenses.map(exp => `
+              <div class="bg-white dark:bg-oled-card rounded-[22px] p-3.5 border border-sand-200/80 dark:border-oled-border flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sand-100 dark:bg-oled-elevated text-stone-600 dark:text-stone-300">${exp.category}</span>
+                    <span class="text-[10px] font-mono text-jungle-700 dark:text-jungle-400">Paid by ${exp.paidBy}</span>
+                  </div>
+                  <div class="text-xs font-bold text-stone-900 dark:text-white mt-1 truncate">${exp.title}</div>
+                  ${exp.notes ? `<div class="text-[11px] text-stone-400 truncate">${exp.notes}</div>` : ''}
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="font-mono font-extrabold text-sm text-stone-900 dark:text-white">$${exp.amount.toFixed(2)}</div>
+                  <div class="text-[10px] font-mono text-stone-400">$${(exp.amount / (exp.splitAmong || 3)).toFixed(2)} pp</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 10. BOTTOM SHEET MODALS (ADD/EDIT STOPS, PINS, IDEAS, EXPENSES, TRIPS)
+    // =========================================================================
+    function openModal(html) {
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function openAddEventModal(dayIdx) {
+      const trip = getActiveTrip();
+      const day = trip.days[dayIdx];
+      openModal(`
+        <h3 class="font-display font-extrabold text-lg text-stone-900 dark:text-white mb-1">Add Itinerary Stop</h3>
+        <p class="text-xs text-stone-500 mb-4">${day.fullDate}</p>
+        <form onsubmit="submitNewEvent(event, ${dayIdx})" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Time</label>
+              <input name="time" type="time" value="14:00" required class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Category</label>
+              <select name="category" class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-semibold">
+                <option value="Food">Food</option>
+                <option value="Explore">Explore</option>
+                <option value="Culture">Culture</option>
+                <option value="Transit">Transit</option>
+                <option value="Relax">Relax</option>
+                <option value="Stay">Stay</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Activity Title</label>
+            <input name="title" type="text" placeholder="e.g. Char Kway Teow at Siam Road" required class="w-full h-11 px-3.5 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Location / Spot Name</label>
+            <input name="locationName" type="text" placeholder="e.g. Jalan Siam, George Town" required class="w-full h-11 px-3.5 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Link to Existing Map Pin (Optional)</label>
+            <select name="pinId" class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs">
+              <option value="">-- No linked pin --</option>
+              ${trip.pins.map(p => `<option value="${p.id}">${p.city}: ${p.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Little Details, Prices & Insider Notes</label>
+            <textarea name="notes" rows="3" placeholder="Ticket cost, dish to order, transit tip..." class="w-full p-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs"></textarea>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold pt-1">
+            <input name="highlight" type="checkbox" class="w-4 h-4 rounded accent-terracotta-500" />
+            <span>Highlight as Key Must-Do Stop</span>
+          </label>
+          <button type="submit" class="w-full h-12 rounded-2xl bg-jungle-700 text-white font-bold text-sm tap-scale mt-2">
+            Save to Itinerary
+          </button>
+        </form>
+      `);
+    }
+
+    function submitNewEvent(e, dayIdx) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const trip = getActiveTrip();
+      const day = trip.days[dayIdx];
+      const newEv = {
+        id: 'ev-' + Date.now(),
+        time: fd.get('time'),
+        title: fd.get('title'),
+        city: day.region,
+        locationName: fd.get('locationName'),
+        pinId: fd.get('pinId') || null,
+        category: fd.get('category'),
+        highlight: fd.get('highlight') === 'on',
+        notes: fd.get('notes')
+      };
+      day.events.push(newEv);
+      day.events.sort((a, b) => a.time.localeCompare(b.time));
+      state.expandedEventIds.add(newEv.id);
+      saveState();
+      closeModal();
+      renderActiveTab();
+      showToast('Stop added to itinerary');
+    }
+
+    function openEditEventModal(dayIdx, eventId) {
+      const trip = getActiveTrip();
+      const day = trip.days[dayIdx];
+      const ev = day.events.find(item => item.id === eventId);
+      if (!ev) return;
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display font-extrabold text-lg text-stone-900 dark:text-white">Edit Stop & Little Details</h3>
+          <button onclick="deleteEvent(${dayIdx}, '${ev.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 text-xs font-bold">Delete</button>
+        </div>
+        <form onsubmit="submitEditEvent(event, ${dayIdx}, '${ev.id}')" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Time</label>
+              <input name="time" type="time" value="${ev.time}" required class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Category</label>
+              <select name="category" class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-semibold">
+                ${['Food', 'Explore', 'Culture', 'Transit', 'Flight', 'Stay', 'Relax', 'Event'].map(c =>
+                  `<option value="${c}" ${ev.category === c ? 'selected' : ''}>${c}</option>`
+                ).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Title</label>
+            <input name="title" type="text" value="${ev.title.replace(/"/g, '&quot;')}" required class="w-full h-11 px-3.5 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Location</label>
+            <input name="locationName" type="text" value="${ev.locationName.replace(/"/g, '&quot;')}" required class="w-full h-11 px-3.5 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Little Details & Notes</label>
+            <textarea name="notes" rows="4" class="w-full p-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs">${ev.notes || ''}</textarea>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold">
+            <input name="highlight" type="checkbox" ${ev.highlight ? 'checked' : ''} class="w-4 h-4 rounded accent-terracotta-500" />
+            <span>Highlight as Key Must-Do Stop</span>
+          </label>
+          <button type="submit" class="w-full h-12 rounded-2xl bg-jungle-700 text-white font-bold text-sm tap-scale">
+            Update Stop
+          </button>
+        </form>
+      `);
+    }
+
+    function submitEditEvent(e, dayIdx, eventId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const trip = getActiveTrip();
+      const day = trip.days[dayIdx];
+      const ev = day.events.find(item => item.id === eventId);
+      if (ev) {
+        ev.time = fd.get('time');
+        ev.category = fd.get('category');
+        ev.title = fd.get('title');
+        ev.locationName = fd.get('locationName');
+        ev.notes = fd.get('notes');
+        ev.highlight = fd.get('highlight') === 'on';
+        day.events.sort((a, b) => a.time.localeCompare(b.time));
+        state.expandedEventIds.add(ev.id);
+      }
+      saveState();
+      closeModal();
+      renderActiveTab();
+      showToast('Details updated');
+    }
+
+    function deleteEvent(dayIdx, eventId) {
+      const trip = getActiveTrip();
+      trip.days[dayIdx].events = trip.days[dayIdx].events.filter(e => e.id !== eventId);
+      saveState();
+      closeModal();
+      renderActiveTab();
+      showToast('Stop deleted');
+    }
+
+    function openNewDroppedPinModal(lat, lng) {
+      const trip = getActiveTrip();
+      openModal(`
+        <h3 class="font-display font-extrabold text-lg text-stone-900 dark:text-white mb-1">Pinpoint New Location</h3>
+        <p class="text-xs font-mono text-stone-500 mb-4">GPS: ${lat}, ${lng}</p>
+        <form onsubmit="submitNewPin(event)" class="space-y-3">
+          <input type="hidden" name="lat" value="${lat}" />
+          <input type="hidden" name="lng" value="${lng}" />
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Spot Name</label>
+            <input name="name" type="text" placeholder="e.g. Hidden Rooftop Cafe" required class="w-full h-11 px-3.5 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Destination City</label>
+              <select name="city" class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-semibold">
+                ${trip.destinations.filter(d => d !== 'All').map(d => `<option value="${d}">${d}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Category</label>
+              <select name="category" class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-semibold">
+                <option value="Food">Food</option>
+                <option value="Explore">Explore</option>
+                <option value="Culture">Culture</option>
+                <option value="Stay">Stay</option>
+                <option value="Transit">Transit</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Little Notes</label>
+            <textarea name="notes" rows="2" placeholder="What to try or why we pinned this..." class="w-full p-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs"></textarea>
+          </div>
+          <button type="submit" class="w-full h-12 rounded-2xl bg-terracotta-500 text-white font-bold text-sm tap-scale">
+            Save Map Pin
+          </button>
+        </form>
+      `);
+    }
+
+    function openAddPinManualModal() {
+      openNewDroppedPinModal('5.4164', '100.3327');
+    }
+
+    function submitNewPin(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const trip = getActiveTrip();
+      const newPin = {
+        id: 'pin-' + Date.now(),
+        name: fd.get('name'),
+        city: fd.get('city'),
+        category: fd.get('category'),
+        lat: parseFloat(fd.get('lat')),
+        lng: parseFloat(fd.get('lng')),
+        notes: fd.get('notes')
+      };
+      trip.pins.push(newPin);
+      saveState();
+      closeModal();
+      renderActiveTab();
+      setTimeout(() => focusPin(newPin.id), 250);
+      showToast('Location pinned on map!');
+    }
+
+    function openEditStayNoteModal(stayId) {
+      const trip = getActiveTrip();
+      const stay = trip.stays.find(s => s.id === stayId);
+      if (!stay) return;
+      openModal(`
+        <h3 class="font-display font-extrabold text-lg text-stone-900 dark:text-white mb-1">${stay.title}</h3>
+        <p class="text-xs text-stone-500 mb-4">${stay.dates}</p>
+        <form onsubmit="submitStayNote(event, '${stay.id}')" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Check-in Codes, Wi-Fi & Stay Notes</label>
+            <textarea name="notes" rows="4" class="w-full p-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs">${stay.notes}</textarea>
+          </div>
+          <button type="submit" class="w-full h-12 rounded-2xl bg-jungle-700 text-white font-bold text-sm tap-scale">Save Stay Note</button>
+        </form>
+      `);
+    }
+
+    function submitStayNote(e, stayId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const trip = getActiveTrip();
+      const stay = trip.stays.find(s => s.id === stayId);
+      if (stay) stay.notes = fd.get('notes');
+      saveState();
+      closeModal();
+      renderActiveTab();
+      showToast('Stay note updated');
+    }
+
+    function openAddIdeaModal() {
+      const trip = getActiveTrip();
+      openModal(`
+        <h3 class="font-display font-extrabold text-lg text-stone-900 dark:text-white mb-3">Add Trip Idea</h3>
+        <form onsubmit="submitNewIdea(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Idea / Experience Title</label>
+            <input name="title" type="text" placeholder="e.g. Chinatown Speakeasy Bar Hop" required class="w-full h-11 px-3.5 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold mb-1">City</label>
+              <select name="city" class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-semibold">
+                ${trip.destinations.filter(d => d !== 'All').map(d => `<option value="${d}">${d}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Priority</label>
+              <select name="status" class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-semibold">
+                <option value="Must Visit">Must Visit</option>
+                <option value="Considering">Considering</option>
+                <option value="Optional">Optional</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Booking / Ticket Info</label>
+            <input name="bookingReq" type="text" placeholder="e.g. Walk-in or Book 1 week ahead" class="w-full h-11 px-3.5 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Details & Why Go</label>
+            <textarea name="notes" rows="3" class="w-full p-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs"></textarea>
+          </div>
+          <button type="submit" class="w-full h-12 rounded-2xl bg-terracotta-500 text-white font-bold text-sm tap-scale">Save Idea</button>
+        </form>
+      `);
+    }
+
+    function submitNewIdea(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const trip = getActiveTrip();
+      trip.ideas.unshift({
+        id: 'idea-' + Date.now(),
+        title: fd.get('title'),
+        city: fd.get('city'),
+        status: fd.get('status'),
+        bookingReq: fd.get('bookingReq') || 'Walk-in',
+        notes: fd.get('notes'),
+        promoted: false
+      });
+      saveState();
+      closeModal();
+      renderActiveTab();
+      showToast('Added to Ideas list');
+    }
+
+    function openPromoteIdeaModal(ideaId) {
+      const trip = getActiveTrip();
+      const idea = trip.ideas.find(i => i.id === ideaId);
+      if (!idea) return;
+
+      openModal(`
+        <h3 class="font-display font-extrabold text-lg text-stone-900 dark:text-white mb-1">Promote to Itinerary</h3>
+        <p class="text-xs text-stone-500 mb-4">${idea.title}</p>
+        <form onsubmit="submitPromoteIdea(event, '${idea.id}')" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Select Trip Day</label>
+            <select name="dayIdx" class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-semibold">
+              ${trip.days.map((d, idx) => `<option value="${idx}" ${d.region === idea.city ? 'selected' : ''}>${d.dayLabel} — ${d.city} (${d.theme})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Scheduled Time</label>
+            <input name="time" type="time" value="15:00" required class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-mono" />
+          </div>
+          <button type="submit" class="w-full h-12 rounded-2xl bg-jungle-700 text-white font-bold text-sm tap-scale">Add to Day Plan</button>
+        </form>
+      `);
+    }
+
+    function submitPromoteIdea(e, ideaId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const dayIdx = parseInt(fd.get('dayIdx'), 10);
+      const trip = getActiveTrip();
+      const idea = trip.ideas.find(i => i.id === ideaId);
+      const day = trip.days[dayIdx];
+      if (idea && day) {
+        day.events.push({
+          id: 'ev-' + Date.now(),
+          time: fd.get('time'),
+          title: idea.title,
+          city: idea.city,
+          locationName: idea.city,
+          pinId: null,
+          category: 'Explore',
+          highlight: idea.status === 'Must Visit',
+          notes: `${idea.notes} (${idea.bookingReq})`
+        });
+        day.events.sort((a, b) => a.time.localeCompare(b.time));
+        idea.promoted = true;
+        state.selectedDayIndex = dayIdx;
+      }
+      saveState();
+      closeModal();
+      setActiveTab('itinerary');
+      showToast('Promoted to Itinerary!');
+    }
+
+    function openAddExpenseModal() {
+      const trip = getActiveTrip();
+      openModal(`
+        <h3 class="font-display font-extrabold text-lg text-stone-900 dark:text-white mb-3">Log Trip Expense</h3>
+        <form onsubmit="submitNewExpense(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Expense Description</label>
+            <input name="title" type="text" placeholder="e.g. Jeh O Chula Group Dinner" required class="w-full h-11 px-3.5 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Amount (${trip.budget.currency})</label>
+              <input name="amount" type="number" step="0.01" placeholder="65.00" required class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Paid By</label>
+              <select name="paidBy" class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-semibold">
+                <option value="Jarry">Jarry</option>
+                <option value="Dan">Dan</option>
+                <option value="Mate 3">Mate 3</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Category</label>
+            <select name="category" class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-semibold">
+              <option value="Food">Food & Drinks</option>
+              <option value="Transit">Grab / BTS / Transit</option>
+              <option value="Activities">Tickets & Activities</option>
+              <option value="Stays">Stays</option>
+              <option value="Flights">Flights</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full h-12 rounded-2xl bg-terracotta-500 text-white font-bold text-sm tap-scale">Add Expense</button>
+        </form>
+      `);
+    }
+
+    function submitNewExpense(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const trip = getActiveTrip();
+      trip.budget.loggedExpenses.unshift({
+        id: 'exp-' + Date.now(),
+        title: fd.get('title'),
+        category: fd.get('category'),
+        amount: parseFloat(fd.get('amount')),
+        paidBy: fd.get('paidBy'),
+        splitAmong: 3,
+        notes: 'Logged on road'
+      });
+      saveState();
+      closeModal();
+      renderActiveTab();
+      showToast('Expense logged');
+    }
+
+    function openNewTripModal() {
+      openModal(`
+        <h3 class="font-display font-extrabold text-lg text-stone-900 dark:text-white mb-1">Create New Trip</h3>
+        <p class="text-xs text-stone-500 mb-4">Start planning another getaway alongside Malaysia & Thailand '26.</p>
+        <form onsubmit="submitNewTrip(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Trip Name</label>
+            <input name="name" type="text" placeholder="e.g. Japan Cherry Blossoms '27" required class="w-full h-11 px-3.5 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold mb-1">Start Date</label>
+              <input name="startDate" type="date" value="2027-04-01" required class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1">End Date</label>
+              <input name="endDate" type="date" value="2027-04-07" required class="w-full h-11 px-3 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs font-mono" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Primary City / Region</label>
+            <input name="city" type="text" placeholder="e.g. Tokyo" required class="w-full h-11 px-3.5 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border text-xs" />
+          </div>
+          <button type="submit" class="w-full h-12 rounded-2xl bg-jungle-700 text-white font-bold text-sm tap-scale">Create Trip</button>
+        </form>
+      `);
+    }
+
+    function submitNewTrip(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const id = 'trip-' + Date.now();
+      const city = fd.get('city');
+      const startDate = fd.get('startDate');
+      const endDate = fd.get('endDate');
+
+      state.data.trips[id] = {
+        id,
+        name: fd.get('name'),
+        subtitle: city,
+        startDate,
+        endDate,
+        destinations: ['All', city],
+        days: [
+          {
+            date: startDate,
+            dayLabel: 'Day 1',
+            fullDate: new Date(startDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' }),
+            city,
+            region: city,
+            theme: `Arrival in ${city}`,
+            events: [
+              {
+                id: 'ev-' + Date.now(),
+                time: '12:00',
+                title: `Touchdown in ${city}`,
+                city,
+                locationName: `${city} Airport`,
+                pinId: null,
+                category: 'Transit',
+                highlight: true,
+                notes: 'Add your custom itinerary stops and little details here!'
+              }
+            ]
+          }
+        ],
+        pins: [],
+        ideaRoutes: [],
+        stays: [],
+        ideas: [],
+        packing: [
+          { id: 'pk-n1', category: 'Essentials', name: 'Passport & Travel Insurance', packed: false },
+          { id: 'pk-n2', category: 'Others', name: 'Galaxy S25 Ultra Charger & Powerbank', packed: false }
+        ],
+        budget: {
+          currency: 'AUD',
+          travelers: ['Jarry', 'Dan'],
+          loggedExpenses: [],
+          settlementSummary: { perPersonAvg: 0, creditor: 'Jarry', amountOwedToCreditor: 0, note: 'No expenses logged yet.' },
+          potentialSpending: []
+        }
+      };
+
+      state.data.activeTripId = id;
+      state.selectedDestination = 'All';
+      state.selectedDayIndex = 0;
+      saveState();
+      closeModal();
+      renderHeader();
+      renderActiveTab();
+      showToast('New trip created!');
+    }
+
+    function openSettingsModal() {
+      openModal(`
+        <h3 class="font-display font-extrabold text-lg text-stone-900 dark:text-white mb-1">Trip Data & Device Settings</h3>
+        <p class="text-xs text-stone-500 mb-4">Optimized for Samsung Galaxy S25 Ultra (One UI ergonomics & 120Hz AMOLED).</p>
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-sand-50 dark:bg-oled-elevated border border-sand-200 dark:border-oled-border">
+            <div class="text-xs font-bold text-stone-900 dark:text-white">Offline LocalStorage Sync</div>
+            <p class="text-[11px] text-stone-500 mt-0.5">All edits, custom map pins, route presets, packing checks, and notes are saved locally on your S25 Ultra for offline access on flights & trains.</p>
+          </div>
+          <button onclick="resetToOriginalTripData()"
+            class="w-full h-12 rounded-2xl bg-rose-600 text-white font-bold text-xs flex items-center justify-center gap-2 tap-scale">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Reset to Original Malaysia & Thailand '26 Data</span>
+          </button>
+        </div>
+      `);
+    }
+
+    function resetToOriginalTripData() {
+      state.data = JSON.parse(JSON.stringify(DEFAULT_TRIPS_DATA));
+      state.selectedDestination = 'All';
+      state.selectedDayIndex = 1;
+      state.isCustomRouteMode = false;
+      state.customRoutePinIds = [];
+      saveState();
+      closeModal();
+      renderHeader();
+      renderActiveTab();
+      showToast('Reset to original Malaysia & Thailand \'26 data');
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP APPLICATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadState();
+      renderHeader();
+      setActiveTab('itinerary');
+    });
+  </script>
+</body>
+</html>
