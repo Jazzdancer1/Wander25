@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F3D2E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>WanderS25 · Malaysia & Thailand '26</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet Map (Keyless OpenStreetMap + Esri Fallback) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFDF9;
+      --surface-2: #EFEAE0;
+      --ink: #161817;
+      --muted: #5C625E;
+      --line: rgba(22, 24, 23, 0.10);
+      --accent: #0F3D2E;
+      --accent-ink: #F6F3EC;
+      --accent-soft: rgba(15, 61, 46, 0.10);
+      --warm: #C85A32;
+      --warm-soft: rgba(200, 90, 50, 0.12);
+      --gold: #A97A1B;
+      --ok: #1D6F4E;
+      --shadow: 0 10px 30px rgba(16, 22, 19, 0.06);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    body.dark {
+      --bg: #000000;
+      --surface: #0D1110;
+      --surface-2: #151B19;
+      --ink: #F2F5F3;
+      --muted: #98A39E;
+      --line: rgba(255, 255, 255, 0.11);
+      --accent: #34B382;
+      --accent-ink: #04130D;
+      --accent-soft: rgba(52, 179, 130, 0.15);
+      --warm: #E87A50;
+      --warm-soft: rgba(232, 122, 80, 0.16);
+      --gold: #E0AC3E;
+      --ok: #38C18A;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-display {
+      font-family: 'Instrument Serif', Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Container optimized for S25 Ultra & narrow/mobile viewports */
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 96px);
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand-title {
+      font-size: 28px;
+      line-height: 1.05;
+      margin: 0;
+      font-weight: 400;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Leg Filter Strip */
+    .leg-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+    .leg-strip::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .pill .count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      opacity: 0.75;
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .card-soft {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 21px;
+      font-weight: 400;
+      margin: 0;
+    }
+
+    .section-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Hero Countdown Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #0F3D2E 0%, #1B5E47 60%, #2A4B3C 100%);
+      color: #F6F3EC;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    body.dark .hero-banner {
+      background: linear-gradient(135deg, #0B261D 0%, #12392C 65%, #16241F 100%);
+      border: 1px solid rgba(52, 179, 130, 0.25);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 9px 10px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-stat .k {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.78;
+    }
+
+    .hero-stat .v {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Day Selector Strip */
+    .day-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .day-strip::-webkit-scrollbar { display: none; }
+
+    .day-chip {
+      flex: 0 0 auto;
+      min-width: 68px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .day-chip.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .day-chip .dow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      opacity: 0.75;
+    }
+
+    .day-chip .dt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    .day-chip .city-dot {
+      font-size: 9px;
+      margin-top: 2px;
+      opacity: 0.8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 62px;
+    }
+
+    /* Timeline Items */
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .timeline-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .time-col {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--warm);
+      padding-top: 2px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .item-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: pre-line;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+      align-items: center;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag.warm {
+      background: var(--warm-soft);
+      color: var(--warm);
+    }
+
+    .mini-btn {
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Map Styling + OLED Tile Filter */
+    #trip-map {
+      width: 100%;
+      height: 310px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    body.dark .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(0.92) contrast(1.06) saturate(0.85);
+    }
+
+    .map-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    /* Inputs & Buttons */
+    .input, .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary {
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Packing Ring & Checklist */
+    .pack-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      margin-bottom: 8px;
+      cursor: pointer;
+      min-height: 46px;
+    }
+
+    .pack-row.checked .pack-name {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pack-row.checked .check-box {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Bottom Floating Thumb Dock */
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(var(--safe-bottom) + 10px);
+      width: calc(100% - 24px);
+      max-width: 496px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+      z-index: 999;
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 18px;
+      padding: 7px 4px;
+      min-height: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .nav-ico {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.18s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .row-gap { display: flex; gap: 8px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title font-display">WanderS25</h1>
+        <div class="brand-sub">Penang · KL · Bangkok · Dec 4–18, 2026</div>
+      </div>
+      <div class="row-gap">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle OLED Dark Mode">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">OLED</span>
+        </button>
+        <button class="icon-btn" id="resetBtn" type="button" title="Reset trip data to CSV defaults">
+          ↺
+        </button>
+      </div>
+    </header>
+
+    <!-- Leg Filter -->
+    <div class="leg-strip" id="legStrip">
+      <button class="pill active" data-leg="all" type="button">All Legs <span class="count">15d</span></button>
+      <button class="pill" data-leg="Penang" type="button">Penang <span class="count">5–9 Dec</span></button>
+      <button class="pill" data-leg="KL" type="button">Kuala Lumpur <span class="count">9–12 Dec</span></button>
+      <button class="pill" data-leg="Bangkok" type="button">Bangkok <span class="count">12–18 Dec</span></button>
+    </div>
+
+    <!-- VIEW 1: ITINERARY -->
+    <section class="view active" id="view-plan">
+      <div class="hero-banner">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; opacity:0.8;">Trip Overview</div>
+            <div class="font-display" style="font-size:26px; line-height:1.1; margin-top:2px;">Malaysia &amp; Thailand '26</div>
+          </div>
+          <span class="tag" style="background:rgba(255,255,255,0.16); color:#fff;">SYD → PEN · BKK → SYD</span>
+        </div>
+        <div class="hero-grid">
+          <div class="hero-stat">
+            <div class="k">PP Avg Split</div>
+            <div class="v">$1,523.75</div>
+          </div>
+          <div class="hero-stat">
+            <div class="k">Jarry Gets Back</div>
+            <div class="v">+$230.39</div>
+          </div>
+          <div class="hero-stat">
+            <div class="k">Est. Spend / Leg</div>
+            <div class="v">~$430 AUD</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day Selector -->
+      <div class="day-strip" id="dayStrip"></div>
+
+      <!-- Selected Day Card -->
+      <div class="card" id="dayDetailCard"></div>
+
+      <!-- Add Custom Stop / Note to Selected Day -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title font-display">Add Detail / Stop</h2>
+          <span class="section-meta" id="addStopDayLabel"></span>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input class="input font-mono" id="newStopTime" placeholder="Time (e.g. 16:30)" />
+          <input class="input" id="newStopLoc" placeholder="Location / Pin name" />
+        </div>
+        <input class="input" id="newStopTitle" placeholder="Activity or reminder title *" style="margin-bottom:8px;" />
+        <input class="input" id="newStopNotes" placeholder="Little details, tips, prices, or notes..." style="margin-bottom:10px;" />
+        <button class="btn-primary" id="addStopBtn" type="button" style="width:100%;">+ Add to Day Itinerary</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MAP & ROUTES -->
+    <section class="view" id="view-map">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title font-display">Pins &amp; Idea Routes</h2>
+          <span class="section-meta" id="pinCountLabel">0 pins</span>
+        </div>
+        <div class="leg-strip" style="margin-bottom:8px;" id="routePresets">
+          <button class="pill active" data-route="penang_heritage" type="button">Penang Heritage Walk</button>
+          <button class="pill" data-route="penang_hill" type="button">Penang Hill &amp; Kek Lok Si</button>
+          <button class="pill" data-route="kl_central" type="button">KL Old Quarter &amp; Street</button>
+          <button class="pill" data-route="bkk_river" type="button">Bangkok River &amp; Old Town</button>
+          <button class="pill" data-route="custom" type="button">Custom Route</button>
+        </div>
+
+        <div id="trip-map"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div class="map-status" id="mapTileStatus">
+            <span class="status-dot" id="tileDot"></span>
+            <span id="tileStatusText">OpenStreetMap (Keyless)</span>
+          </div>
+          <div class="font-mono small" id="routeSummary" style="color:var(--accent); font-weight:600;"></div>
+        </div>
+      </div>
+
+      <!-- Drop New Pin Form -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title font-display">Pin a Location</h2>
+          <span class="section-meta">Tap map or enter coords</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input class="input" id="pinName" placeholder="Place name (e.g. Hin Bus Depot)" />
+          <select class="select" id="pinLeg">
+            <option value="Penang">Penang</option>
+            <option value="KL">Kuala Lumpur</option>
+            <option value="Bangkok">Bangkok</option>
+          </select>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input class="input font-mono" id="pinLat" placeholder="Lat (e.g. 5.4141)" />
+          <input class="input font-mono" id="pinLng" placeholder="Lng (e.g. 100.3288)" />
+        </div>
+        <input class="input" id="pinNote" placeholder="Note / route detail..." style="margin-bottom:10px;" />
+        <button class="btn-primary" id="addPinBtn" type="button" style="width:100%;">📍 Save Map Pin</button>
+      </div>
+
+      <!-- Idea Route Stops List -->
+      <div class="card" id="routeStopsCard"></div>
+    </section>
+
+    <!-- VIEW 3: STAYS & IDEAS -->
+    <section class="view" id="view-stays">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title font-display">Stays &amp; Airbnbs</h2>
+          <span class="section-meta">3 legs</span>
+        </div>
+        <div id="staysList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title font-display">Trip Ideas &amp; Shortlist</h2>
+          <span class="section-meta">Promote to itinerary</span>
+        </div>
+        <div id="ideasList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: BUDGET & SPLITS -->
+    <section class="view" id="view-budget">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title font-display">Settlement &amp; Splits</h2>
+          <span class="section-meta">AUD</span>
+        </div>
+        <div id="balancesBox" style="margin-bottom:12px;"></div>
+        <div class="section-head" style="margin-top:14px;">
+          <h3 class="section-title font-display" style="font-size:18px;">Logged Expenses</h3>
+          <span class="section-meta" id="expenseCount"></span>
+        </div>
+        <div id="expensesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title font-display">Potential On-Trip Spend</h2>
+          <span class="section-meta">Estimates</span>
+        </div>
+        <div id="potentialSpendBox"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: PACKING CHECKLIST -->
+    <section class="view" id="view-pack">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title font-display">Packing Checklist</h2>
+          <span class="section-meta" id="packProgressText">0 / 0 packed</span>
+        </div>
+        <div class="row-gap" style="margin-bottom:12px;">
+          <input class="input" id="newPackItem" placeholder="Add item to pack..." />
+          <select class="select" id="newPackCat" style="max-width:125px;">
+            <option value="Essentials">Essentials</option>
+            <option value="Clothes">Clothes</option>
+            <option value="Others">Others</option>
+          </select>
+          <button class="btn-primary" id="addPackBtn" type="button" style="min-width:48px; padding:0 12px;">+</button>
+        </div>
+        <div id="packingList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Bottom Thumb Navigation -->
+  <nav class="bottom-dock" aria-label="Primary Navigation">
+    <button class="nav-btn active" data-view="plan" type="button">
+      <span class="nav-ico">🗓️</span>
+      <span>Plan</span>
+    </button>
+    <button class="nav-btn" data-view="map" type="button">
+      <span class="nav-ico">🗺️</span>
+      <span>Map</span>
+    </button>
+    <button class="nav-btn" data-view="stays" type="button">
+      <span class="nav-ico">🏨</span>
+      <span>Stays</span>
+    </button>
+    <button class="nav-btn" data-view="budget" type="button">
+      <span class="nav-ico">💸</span>
+      <span>Budget</span>
+    </button>
+    <button class="nav-btn" data-view="pack" type="button">
+      <span class="nav-ico">🎒</span>
+      <span>Pack</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "wanders25_malay_thai_2026_v1";
+
+    const DEFAULT_DATA = {
+      days: [
+        {
+          id: "2026-12-04", date: "2026-12-04", dow: "FRI", leg: "Penang", city: "Pre-Trip",
+          items: [
+            { time: "TBC", title: "Adam, Osten, Ben arrival", details: "Early arrivals ahead of Penang leg", location: "Penang", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-05", date: "2026-12-05", dow: "SAT", leg: "Penang", city: "Penang",
+          items: [
+            { time: "07:30", title: "Joel arrives Penang", details: "Joel bring luggage to church, can potentially checkin 3PM", location: "Penang", notes: "" },
+            { time: "09:50", title: "Depart Sydney Airport", details: "Dan & Jar", location: "SYD Terminal 1", notes: "" },
+            { time: "15:45", title: "Arrive at KL for Transfer", details: "5.5h Layover, can potentially go Mitsui outlet (10min grab)", location: "Mitsui Outlet Park KLIA", notes: "" },
+            { time: "21:20", title: "Depart KL Airport", details: "Connecting flight to Penang", location: "Kuala Lumpur International Airport", notes: "" },
+            { time: "22:20", title: "Arrive at Penang airport", details: "Head toward Penang island", location: "Penang International Airport", notes: "Grab to hotel" },
+            { time: "23:00", title: "Head to Accommodation & Check in", details: "Check in late evening", location: "Beacon Executive Suite", notes: "" },
+            { time: "23:30", title: "Supper or Sleep", details: "If not too tired go near hotel 24h mamak", location: "Near Beacon Executive Suite", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-06", date: "2026-12-06", dow: "SUN", leg: "Penang", city: "Ayer Itam",
+          items: [
+            { time: "08:30", title: "Breakfast", details: "OO White Coffee / Auntie Star Coffee", location: "AUNTIE STAR COFFEE", notes: "Kaya butter toast, soft-boiled eggs, and Hainanese coffee." },
+            { time: "10:30", title: "Az wedding", details: "Church ceremony", location: "True Jesus Church (TJC) Air Itam", notes: "" },
+            { time: "13:30", title: "Wedding concludes", details: "Morning ceremony wraps up", location: "True Jesus Church (TJC) Air Itam", notes: "" },
+            { time: "13:30–16:30", title: "Free Time", details: "Chill and chat? Boba?", location: "Air Itam / George Town", notes: "" },
+            { time: "16:30", title: "Set up venue", details: "Head to reception to set up + dancers rehearsal", location: "All Seasons Place", notes: "" },
+            { time: "18:00", title: "Friends Dinner", details: "Evening dinner with the crew", location: "Penang", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-07", date: "2026-12-07", dow: "MON", leg: "Penang", city: "George Town",
+          items: [
+            { time: "08:00", title: "Waterfront Breakfast", details: "Near banking heritage district", location: "Sri Weld Food Court / Ali Nasi Lemak Daun Pisang", notes: "" },
+            { time: "09:00", title: "City walk Civic Heritage", details: "St. George's Anglican Church · Penang High Court · Town Hall", location: "George Town Heritage Core", notes: "" },
+            { time: "10:30", title: "Clock Tower & Beach St", details: "Queen Victoria Memorial Clock Tower · Occupy Beach St", location: "Queen Victoria Memorial Clock Tower", notes: "" },
+            { time: "11:30", title: "Pinang Peranakan Mansion", details: "Heritage mansion tour", location: "Pinang Peranakan Mansion", notes: "" },
+            { time: "13:00", title: "Lunch", details: "Pitt St Koay Teow Soup", location: "George Town", notes: "" },
+            { time: "14:00", title: "Afternoon stroll & Love Lane", details: "The Blue Mansion · Love Lane", location: "Cheong Fatt Tze - The Blue Mansion", notes: "" },
+            { time: "15:00", title: "Penang Little India", details: "Explore Little India", location: "Penang Little India", notes: "Rec: Penang Famous Samosa" },
+            { time: "16:00", title: "Afternoon tea + stationery shop", details: "Moh Teng Pheow Nyonya Koay · P.66", location: "Moh Teng Pheow Nyonya Koay", notes: "" },
+            { time: "17:30", title: "Sunset Street Art", details: "Street art George Town", location: "Armenian Street, George Town", notes: "" },
+            { time: "19:00", title: "Chew Jetty", details: "Waterfront clan jetty walk", location: "Chew Jetty", notes: "" },
+            { time: "20:00", title: "Dinner", details: "New Lane Food Street", location: "New Lane Street Foodstalls", notes: "Charcoal-charred satay, wonton mee, See Koe Th’ng (四果汤), and duck-egg Ah Leng Char Koay Teow" },
+            { time: "21:00", title: "Go Cart", details: "5min walk from New Lane food street", location: "Kart Hauz Georgetown", notes: "$60 for 3 games (30min)" },
+            { time: "23:00", title: "Back to hotel", details: "Head back to accommodation", location: "Beacon Executive Suite", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-08", date: "2026-12-08", dow: "TUE", leg: "Penang", city: "George Town",
+          items: [
+            { time: "08:00", title: "Breakfast", details: "The FOUNDERS Hutton OR Makan Pagi Oleh Fizzy Cafe", location: "The FOUNDERS Hutton / Makan Pagi by Fizzy Cafe", notes: "Caramel cream foam black sesame drink (焦糖奶盖黑芝麻), Basque cheesecake (巴斯克蛋糕), and bagel fries" },
+            { time: "09:00", title: "Ella & Vivi depart", details: "Arrive airport by 9:30–10am?", location: "Penang International Airport", notes: "" },
+            { time: "09:30", title: "Pasar Chowrasta & Traditional Snacks", details: "Local market snacks", location: "Pasar Chowrasta Market", notes: "Apom Chooi, banana/corn apom, and local steamed rice cake stalls" },
+            { time: "10:30", title: "The TOP Penang", details: "Skywalk & attractions", location: "The TOP Penang, Theme Park Penang", notes: "" },
+            { time: "12:00", title: "Lunch", details: "Char kuey teow or Nasi Kandar", location: "Siam Road Charcoal Char Kuey Teow / Hameediyah Restaurant", notes: "" },
+            { time: "13:00", title: "Dessert & Abby depart", details: "Pandan cendol · Abby arrive airport by 1:30pm", location: "Penang Road Famous Teochew Chendul", notes: "" },
+            { time: "13:30", title: "Penang Hill, The Habitat & Kek Lok Si", details: "Funicular Train · The Habitat + panoramic views · Kek Lok Si Temple", location: "Penang Hill & Kek Lok Si", notes: "Funicular standard return 30 RM; The Habitat 60 RM (Langur Way canopy bridge & Curtis Crest Treetop Walk)" },
+            { time: "20:00", title: "Dinner", details: "Peranakan dinner Michelin star", location: "Auntie Gaik Lean's Old School Eatery", notes: "Need reservation" }
+          ]
+        },
+        {
+          id: "2026-12-09", date: "2026-12-09", dow: "WED", leg: "Penang", city: "Penang → KL",
+          items: [
+            { time: "08:00", title: "Breakfast + morning strolls", details: "Fisherman’s Wharf Penang", location: "Fisherman's Wharf Food Court Penang", notes: "" },
+            { time: "11:00", title: "Check out from hotel", details: "Pack up & head toward ferry/train", location: "Beacon Executive Suite", notes: "See if there's luggage storage options; book train to KL" },
+            { time: "13:05", title: "Depart for KL", details: "Ferry to Butterworth (30min) · Butterworth station – KL Central (3.5h)", location: "Butterworth → KL Sentral", notes: "Express 3.5h @ 1:05PM, depart by 12pm; book train tix (business for extra comfort)" },
+            { time: "17:00", title: "Arrive KL", details: "KL Sentral · LRT Kelana Jaya Line to Masjid Jamek + 10-15min walk, or Grab 15min", location: "KL Sentral / Masjid Jamek", notes: "" },
+            { time: "18:00", title: "Check in", details: "Check in after 3PM", location: "Ceylonz Suites", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-10", date: "2026-12-10", dow: "THU", leg: "KL", city: "Kuala Lumpur",
+          items: [
+            { time: "08:00", title: "Batu Caves Morning Climb", details: "140-foot golden Lord Murugan · 272 rainbow steps · Cathedral Cave", location: "Batu Caves", notes: "20min grab" },
+            { time: "12:00", title: "Lunch", details: "Lai Foong Beef Noodles or Ho Kow Hainam Kopitiam", location: "Kuala Lumpur", notes: "" },
+            { time: "13:00", title: "Central Heritage Walk", details: "Merdeka Square · Sultan Abdul Samad Building · Royal Selangor Club · River of Life", location: "Merdeka Square", notes: "" },
+            { time: "16:00", title: "Petaling Street (Chinatown)", details: "Chinatown market walk", location: "Petaling Street Market", notes: "" },
+            { time: "17:00", title: "Kwai Chai Hong", details: "Historic alley & murals", location: "Kwai Chai Hong", notes: "" },
+            { time: "18:00", title: "Cafe", details: "Merchant's Lane or Bunn Choon Bakery", location: "Chinatown KL", notes: "" },
+            { time: "19:00", title: "Central Market", details: "Crafts & local goods", location: "Central Market", notes: "" },
+            { time: "20:00", title: "Dinner", details: "Kim Lian Kee or Four Eye Claypot Chicken Rice", location: "Restaurant Kim Lian Kee", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-11", date: "2026-12-11", dow: "FRI", leg: "KL", city: "Kuala Lumpur",
+          items: [
+            { time: "08:00", title: "Breakfast", details: "Morning food hall", location: "ICC Pudu", notes: "" },
+            { time: "10:30", title: "Shopping Mall & TRX", details: "TRX (The Exchange TRX) & Sky Garden · Pavilion KL", location: "The Exchange TRX & Pavilion KL", notes: "" },
+            { time: "19:30", title: "Dinner", details: "Evening meal in KL", location: "Kuala Lumpur", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-12", date: "2026-12-12", dow: "SAT", leg: "KL", city: "KL → Bangkok",
+          items: [
+            { time: "11:00", title: "Check Out", details: "Check out by 11am", location: "Ceylonz Suites", notes: "" },
+            { time: "10:30", title: "Church?", details: "Maybe Subang or PJ (Petaling Jaya) · PJ: 15min drive, 45min to airport · Subang: 30min drive, 35min to airport", location: "PJ / Subang", notes: "Maybe grab from church to airport?" },
+            { time: "14:00", title: "Joel Depart KL", details: "Departure from KL", location: "Kuala Lumpur", notes: "" },
+            { time: "17:50", title: "Dan & Jar Depart KL", details: "1h train to KLIA", location: "Kuala Lumpur International Airport", notes: "" },
+            { time: "19:10", title: "Arrive at Bangkok (DMK)", details: "PT: A1 Bus at Terminal 1 to Mo Chit, Mo Chit BTS to Phaya Thai + 10min walk (~$4) · Taxi: ~$15", location: "Don Mueang International Airport", notes: "" },
+            { time: "20:30", title: "Check in to hotel", details: "Check in after 3pm", location: "Seamless Cafe Phayathai", notes: "" },
+            { time: "21:00", title: "Night Market", details: "Banthat Thong Road, late-night mama tom yum hotpot at Jeh O Chula · Nueng Nom Nua", location: "Banthat Thong Rd", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-13", date: "2026-12-13", dow: "SUN", leg: "Bangkok", city: "Bangkok",
+          items: [
+            { time: "08:00", title: "Canal Markets", details: "Khlong Lad Mayom Floating Market", location: "Khlong Lad Mayom Floating Market", notes: "" },
+            { time: "10:00", title: "Wat Paknam & Uruea Café", details: "Wat Paknam Phasi 69-meter Giant Golden Buddha", location: "Wat Paknam Phasi Charoen", notes: "" },
+            { time: "12:00", title: "Weekend market", details: "Chatuchak Weekend Market for streetwear, thrift gear, and snacks", location: "Chatuchak Weekend Market", notes: "" },
+            { time: "15:00", title: "ChangChui Creative Park", details: "Repurposed airplane, craft stalls, and craft beer bars", location: "ChangChui Creative Park", notes: "" },
+            { time: "18:00", title: "Dinner", details: "Evening dinner in Bangkok", location: "Bangkok", notes: "" },
+            { time: "20:00", title: "Lookout plus chill", details: "Aether BKK (Level 44, Dusit Central Park) for skyline beers overlooking Lumphini Park", location: "Aether BKK, Dusit Central Park", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-14", date: "2026-12-14", dow: "MON", leg: "Bangkok", city: "Old Bangkok",
+          items: [
+            { time: "08:00", title: "Temples", details: "The Grand Palace & Wat Phra Kaew", location: "The Grand Palace", notes: "" },
+            { time: "11:00", title: "Wat Arun + cross-river ferry", details: "Cross Chao Phraya River to Wat Arun", location: "Wat Arun", notes: "" },
+            { time: "13:00", title: "Lunch / River walk", details: "Yodpiman Riverwalk, flower market + lunch", location: "Yodpiman Riverwalk", notes: "" },
+            { time: "15:00", title: "Heritage quarter", details: "Song Wat Road & Talat Noi", location: "Song Wat Road & Talat Noi", notes: "" },
+            { time: "18:00", title: "Dinner", details: "Riverside dinner at NAAM 1608", location: "NAAM 1608", notes: "" },
+            { time: "20:00", title: "Chinatown (Yaowarat) Street Food Walk", details: "Late street food walk", location: "Yaowarat Chinatown", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-15", date: "2026-12-15", dow: "TUE", leg: "Bangkok", city: "Ayutthaya",
+          items: [
+            { time: "08:00", title: "Day trip to Ayutthaya", details: "Approx 1h north of Bangkok", location: "Ayutthaya Historical Park", notes: "Rent bicycles or tuk-tuk: Wat Mahathat, Wat Phra Si Sanphet, Wat Lokayasutharam" },
+            { time: "18:00", title: "Train back to Bangkok", details: "Return to Bangkok in the evening", location: "Bangkok", notes: "" },
+            { time: "20:00", title: "Chill · AKARA Sky Hanuman", details: "One City Centre (Levels 58–61) sky deck, Ramakien cultural visual shows, bar food", location: "AKARA Sky Hanuman", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-16", date: "2026-12-16", dow: "WED", leg: "Bangkok", city: "Bangkok",
+          items: [
+            { time: "09:00", title: "Shopping", details: "ICONSIAM", location: "ICONSIAM", notes: "" },
+            { time: "12:00", title: "Lunch", details: "Thong Smith", location: "Thong Smith", notes: "" },
+            { time: "14:00", title: "Ari Cafe & Design Trail", details: "Nana Coffee Roasters Ari", location: "Nana Coffee Roasters Ari", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-17", date: "2026-12-17", dow: "THU", leg: "Bangkok", city: "BKK → HCMC",
+          items: [
+            { time: "08:00", title: "Shopping", details: "Pratunam Wholesale Market & Big C · Airport link train 25min", location: "Pratunam / Suvarnabhumi Airport", notes: "" },
+            { time: "16:05", title: "Depart Bangkok via Suvarnabhumi", details: "Flight to Ho Chi Minh City", location: "Suvarnabhumi Airport (BKK)", notes: "" },
+            { time: "17:35", title: "Arrive Ho Chi Minh T2", details: "Transit at Tan Son Nhat T2", location: "Ho Chi Minh City T2", notes: "" },
+            { time: "21:25", title: "Depart Ho Chi Minh T2", details: "Overnight flight to Sydney", location: "Ho Chi Minh City T2", notes: "" }
+          ]
+        },
+        {
+          id: "2026-12-18", date: "2026-12-18", dow: "FRI–SUN", leg: "Bangkok", city: "Sydney → Melb",
+          items: [
+            { time: "FRI 10:00", title: "Arrive Sydney", details: "Touchdown back in Sydney", location: "Sydney Airport", notes: "" },
+            { time: "SUN 07:00", title: "Leave for STTTC in Melbourne", details: "8h drive · Dec 20 milestone", location: "Melbourne", notes: "" }
+          ]
+        }
+      ],
+
+      pins: [
+        { id: "p1", name: "Beacon Executive Suite", leg: "Penang", lat: 5.4119, lng: 100.3266, note: "Penang stay (Dec 5–9)" },
+        { id: "p2", name: "Sri Weld Food Court", leg: "Penang", lat: 5.4189, lng: 100.3418, note: "Waterfront breakfast & banking heritage" },
+        { id: "p3", name: "Pinang Peranakan Mansion", leg: "Penang", lat: 5.4178, lng: 100.3413, note: "Civic & Peranakan heritage" },
+        { id: "p4", name: "Cheong Fatt Tze (Blue Mansion)", leg: "Penang", lat: 5.4209, lng: 100.3375, note: "Afternoon stroll & Love Lane nearby" },
+        { id: "p5", name: "Armenian Street & Chew Jetty", leg: "Penang", lat: 5.4136, lng: 100.3388, note: "Street art & waterfront clan jetty" },
+        { id: "p6", name: "New Lane Street Foodstalls", leg: "Penang", lat: 5.4148, lng: 100.3264, note: "Night dinner & Kart Hauz 5m walk" },
+        { id: "p7", name: "Kek Lok Si Temple", leg: "Penang", lat: 5.3997, lng: 100.2737, note: "Air Itam temple complex" },
+        { id: "p8", name: "Penang Hill & The Habitat", leg: "Penang", lat: 5.4083, lng: 100.2775, note: "Funicular (30 RM) & The Habitat (60 RM)" },
+        { id: "p9", name: "Ceylonz Suites", leg: "KL", lat: 3.1492, lng: 101.7016, note: "KL stay (Dec 9–12)" },
+        { id: "p10", name: "Batu Caves", leg: "KL", lat: 3.2379, lng: 101.6840, note: "272 rainbow steps morning climb" },
+        { id: "p11", name: "Merdeka Square & River of Life", leg: "KL", lat: 3.1478, lng: 101.6936, note: "Central heritage walk" },
+        { id: "p12", name: "Petaling St & Kwai Chai Hong", leg: "KL", lat: 3.1426, lng: 101.6976, note: "Chinatown market & alleys" },
+        { id: "p13", name: "The Exchange TRX & Pavilion KL", leg: "KL", lat: 3.1422, lng: 101.7192, note: "Shopping & Sky Garden" },
+        { id: "p14", name: "Seamless Cafe Phayathai", leg: "Bangkok", lat: 13.7568, lng: 100.5342, note: "Bangkok stay (Dec 12–17)" },
+        { id: "p15", name: "Banthat Thong Rd (Jeh O Chula)", leg: "Bangkok", lat: 13.7438, lng: 100.5236, note: "Late night market & hotpot" },
+        { id: "p16", name: "The Grand Palace", leg: "Bangkok", lat: 13.7500, lng: 100.4913, note: "Morning temples" },
+        { id: "p17", name: "Wat Arun", leg: "Bangkok", lat: 13.7437, lng: 100.4889, note: "Cross-river ferry" },
+        { id: "p18", name: "Song Wat Rd & Talat Noi", leg: "Bangkok", lat: 13.7363, lng: 100.5112, note: "Heritage quarter & NAAM 1608" },
+        { id: "p19", name: "Yaowarat Chinatown", leg: "Bangkok", lat: 13.7411, lng: 100.5086, note: "Street food walk" }
+      ],
+
+      routePresets: {
+        penang_heritage: { title: "Penang Heritage & Street Art Walk", stops: ["p2", "p3", "p4", "p5", "p6"] },
+        penang_hill: { title: "Penang Hill & Kek Lok Si Loop", stops: ["p7", "p8", "p1"] },
+        kl_central: { title: "KL Old Quarter & Street Loop", stops: ["p11", "p12", "p9", "p13"] },
+        bkk_river: { title: "Bangkok Chao Phraya & Old Town Route", stops: ["p16", "p17", "p18", "p19"] },
+        custom: { title: "Custom Route", stops: ["p1", "p4", "p5"] }
+      },
+
+      stays: [
+        { leg: "Penang (5–9 Dec)", name: "The Floral Retreat / Beacon Executive Suite", rate: "$20.60 pp/nt", beds: "2 bed · 1K/2S + 1K/1Q", perks: "Gym (free), sauna, pool · Itinerary stay: Beacon Executive Suite" },
+        { leg: "Kuala Lumpur (9–12 Dec)", name: "Ceylonz - 3 Pax / Ceylonz Suites", rate: "$26.40 pp/nt", beds: "1 bed · 2 beds", perks: "Sky Pool and gym · Airbnb link saved in planning sheet" },
+        { leg: "Bangkok (12–17 Dec)", name: "Seamless UNO 2 / Seamless Cafe Phayathai", rate: "$20.42 pp/nt", beds: "1 bed · 2 beds", perks: "7 min from BTS Phaya Thai & Airport Rail Link · Siam, MBK, CentralWorld" }
+      ],
+
+      ideas: [
+        { leg: "Penang", cat: "Food", place: "George Town Hawker Hubs (Chulia & Kimberley)", area: "George Town", booking: "None (Walk-in)", status: "Must Visit", notes: "Try char kway teow, assam laksa, and traditional cendol" },
+        { leg: "Penang", cat: "Culture", place: "Kek Lok Si Temple & Pagoda", area: "Air Itam", booking: "None (Free entry, small lift fee)", status: "Must Visit", notes: "Largest Buddhist temple in Malaysia; iconic pagoda and views" },
+        { leg: "Penang", cat: "Activity", place: "Penang Hill Funicular & The Habitat", area: "Air Itam / Bukit Bendera", booking: "Book fast-lane tickets online", status: "Must Visit", notes: "Curtis Crest treetop walk and panoramic views across the island" },
+        { leg: "Penang", cat: "Culture", place: "Cheong Fatt Tze (The Blue Mansion)", area: "George Town", booking: "Advance guided tour reservation", status: "Considering", notes: "Architectural landmark; daily guided heritage tours" },
+        { leg: "Penang", cat: "Sightseeing", place: "Armenian Street & Historic Clan Jetties", area: "UNESCO Heritage Core", booking: "None (Free walking area)", status: "Must Visit", notes: "Street art murals, cafes, and historic stilt villages" },
+        { leg: "Penang", cat: "Activity", place: "Penang National Park (Monkey Beach & Turtle Beach)", area: "Teluk Bahang", booking: "Park entry registration at gate", status: "Considering", notes: "Coastal rainforest hiking trail with optional boat return" },
+        { leg: "Penang", cat: "Food", place: "Peranakan Dining (Auntie Gaik Lean's / BaBa Phang)", area: "George Town", booking: "Reserve table 1-2 weeks in advance", status: "Considering", notes: "Michelin-recognized authentic Baba Nyonya dishes" },
+        { leg: "Penang", cat: "Activity", place: "ESCAPE Theme Park & Entopia Butterfly Farm", area: "Teluk Bahang", booking: "Book online for advance discounts", status: "Optional", notes: "Guinness-record zip coaster and immersive butterfly sanctuary" }
+      ],
+
+      expenses: [
+        { item: "Flight SYD-PEN", paidBy: "Dan", cat: "Flights", total: 1305.70, jarry: 652.85, dan: 652.85, notes: "Custom split" },
+        { item: "Flight KL-BANG", paidBy: "Dan", cat: "Flights", total: 380.60, jarry: 190.30, dan: 190.30, notes: "Custom split" },
+        { item: "Flight BANG-SYD", paidBy: "Jarry", cat: "Flights", total: 746.42, jarry: 373.21, dan: 373.21, notes: "Custom split" },
+        { item: "Transfer to Dan (Flights)", paidBy: "Jarry", cat: "Settlement", total: 469.94, jarry: 0, dan: 469.94, notes: "Direct transfer from Jarry to Dan settling initial flight difference" },
+        { item: "Accom in Penang", paidBy: "Jarry", cat: "Accommodation", total: 175.14, jarry: 87.57, dan: 87.57, notes: "Net cost (Joel paid $87.57 directly)" },
+        { item: "Name change", paidBy: "Dan", cat: "Transport", total: 77.00, jarry: 38.50, dan: 38.50, notes: "Jarry Paid" },
+        { item: "Accom in KL", paidBy: "Jarry", cat: "Accommodation", total: 158.42, jarry: 79.21, dan: 79.21, notes: "Net cost (Joel paid $79.20 directly)" },
+        { item: "Accom In Bangkok", paidBy: "Jarry", cat: "Accommodation", total: 204.21, jarry: 102.11, dan: 102.11, notes: "Equal split" },
+        { item: "Transfer to Jarry", paidBy: "Dan", cat: "Settlement", total: 230.39, jarry: 0, dan: 0, notes: "Settlement entry" }
+      ],
+
+      potentialSpend: [
+        { leg: "Malaysia", train: "$43", food: "$150", transport: "$70", sim: "$10–15", activities: "$100–150", shopping: "$100", estTotal: "~$430" },
+        { leg: "Thailand", train: "—", food: "$150", transport: "$60", sim: "$10", activities: "$70–100", shopping: "$100", estTotal: "~$430" }
+      ],
+
+      packing: [
+        { id: "k1", cat: "Essentials", name: "Passport", done: false },
+        { id: "k2", cat: "Essentials", name: "Malaysia Digital Arrival Card", done: false },
+        { id: "k3", cat: "Essentials", name: "Thailand Digital Entry / Arrival Card", done: false },
+        { id: "k4", cat: "Essentials", name: "Card and cash (500 RM / 10–20k TB)", done: false },
+        { id: "k5", cat: "Clothes", name: "Collared shirts + pants for church/wedding", done: false },
+        { id: "k6", cat: "Clothes", name: "5–6 shirts", done: false },
+        { id: "k7", cat: "Clothes", name: "3–4 shorts", done: false },
+        { id: "k8", cat: "Clothes", name: "Windbreaker", done: false },
+        { id: "k9", cat: "Clothes", name: "Sneakers", done: false },
+        { id: "k10", cat: "Clothes", name: "Slides", done: false },
+        { id: "k11", cat: "Clothes", name: "Dress shoes", done: false },
+        { id: "k12", cat: "Clothes", name: "Swimmers", done: false },
+        { id: "k13", cat: "Others", name: "Umbrella", done: false },
+        { id: "k14", cat: "Others", name: "Sunnies", done: false },
+        { id: "k15", cat: "Others", name: "Hats", done: false },
+        { id: "k16", cat: "Others", name: "Type G plug for Malay", done: false },
+        { id: "k17", cat: "Others", name: "Type A, B, C for Thai", done: false },
+        { id: "k18", cat: "Others", name: "Powerbank", done: false },
+        { id: "k19", cat: "Others", name: "Travel sim", done: false },
+        { id: "k20", cat: "Others", name: "Sunscreen", done: false },
+        { id: "k21", cat: "Others", name: "Insect repellent", done: false },
+        { id: "k22", cat: "Others", name: "Digestion pills (Imodium / loperamide)", done: false },
+        { id: "k23", cat: "Others", name: "Electrolyte", done: false },
+        { id: "k24", cat: "Others", name: "Painkillers and bandaids", done: false },
+        { id: "k25", cat: "Others", name: "Wet wipes", done: false },
+        { id: "k26", cat: "Others", name: "Tissue", done: false },
+        { id: "k27", cat: "Others", name: "Daybag", done: false },
+        { id: "k28", cat: "Others", name: "Headphones / earphones", done: false }
+      ]
+    };
+
+    let state = loadState();
+    let activeLeg = "all";
+    let activeDayId = state.days[1]?.id || state.days[0].id;
+    let activeRouteKey = "penang_heritage";
+    let map = null;
+    let mapLayerGroup = null;
+    let tileErrors = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.days)) return parsed;
+        }
+      } catch (e) {}
+      return structuredClone(DEFAULT_DATA);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Theme handling
+    function initTheme() {
+      const savedDark = localStorage.getItem("wanders25_dark") === "1";
+      if (savedDark) document.body.classList.add("dark");
+      syncThemeLabel();
+    }
+
+    function syncThemeLabel() {
+      const isDark = document.body.classList.contains("dark");
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("themeLabel").textContent = isDark ? "Day" : "OLED";
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", isDark ? "#000000" : "#0F3D2E");
+    }
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("wanders25_dark", document.body.classList.contains("dark") ? "1" : "0");
+      syncThemeLabel();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Reset all itinerary stops, pins, packing checks, and edits back to your original trip CSVs?")) {
+        state = structuredClone(DEFAULT_DATA);
+        saveState();
+        renderAll();
+      }
+    });
+
+    // Bottom Navigation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.view;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + target));
+        if (target === "map") {
+          setTimeout(() => {
+            initOrRefreshMap();
+          }, 60);
+        }
+      });
+    });
+
+    // Leg Filter Pills
+    document.querySelectorAll("#legStrip .pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        activeLeg = pill.dataset.leg;
+        document.querySelectorAll("#legStrip .pill").forEach(p => p.classList.toggle("active", p === pill));
+        const filtered = filteredDays();
+        if (filtered.length && !filtered.some(d => d.id === activeDayId)) {
+          activeDayId = filtered[0].id;
+        }
+        renderDays();
+        renderDayDetail();
+      });
+    });
+
+    function filteredDays() {
+      if (activeLeg === "all") return state.days;
+      return state.days.filter(d => d.leg === activeLeg);
+    }
+
+    function renderDays() {
+      const strip = document.getElementById("dayStrip");
+      const list = filteredDays();
+      strip.innerHTML = list.map(d => `
+        <button class="day-chip ${d.id === activeDayId ? "active" : ""}" data-id="${d.id}" type="button">
+          <div class="dow">${d.dow}</div>
+          <div class="dt">${d.date.slice(5)}</div>
+          <div class="city-dot">${d.city}</div>
+        </button>
+      `).join("");
+
+      strip.querySelectorAll(".day-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          activeDayId = chip.dataset.id;
+          renderDays();
+          renderDayDetail();
+        });
+      });
+    }
+
+    function renderDayDetail() {
+      const day = state.days.find(d => d.id === activeDayId) || state.days[0];
+      activeDayId = day.id;
+      document.getElementById("addStopDayLabel").textContent = `${day.date} (${day.dow})`;
+
+      const card = document.getElementById("dayDetailCard");
+      card.innerHTML = `
+        <div class="section-head">
+          <div>
+            <div class="font-mono small" style="color:var(--warm); font-weight:600;">${day.date} · ${day.dow} · ${day.leg}</div>
+            <h2 class="section-title font-display">${day.city}</h2>
+          </div>
+          <span class="section-meta">${day.items.length} stops</span>
+        </div>
+        ${day.items.length ? day.items.map((it, idx) => `
+          <div class="timeline-item">
+            <div class="time-col">${escapeHtml(it.time || "—")}</div>
+            <div>
+              <div class="item-title">${escapeHtml(it.title)}</div>
+              ${it.details ? `<div class="item-sub">${escapeHtml(it.details)}</div>` : ""}
+              ${it.notes ? `<div class="item-sub" style="color:var(--accent); font-weight:500;">Tip: ${escapeHtml(it.notes)}</div>` : ""}
+              <div class="tag-row">
+                ${it.location ? `<span class="tag">📍 ${escapeHtml(it.location)}</span>` : ""}
+                <button class="mini-btn" onclick="deleteStop('${day.id}', ${idx})" type="button">Remove</button>
+              </div>
+            </div>
+          </div>
+        `).join("") : `<div class="muted small">No stops logged for this day yet.</div>`}
+      `;
+    }
+
+    window.deleteStop = function(dayId, idx) {
+      const day = state.days.find(d => d.id === dayId);
+      if (!day) return;
+      day.items.splice(idx, 1);
+      saveState();
+      renderDayDetail();
+    };
+
+    document.getElementById("addStopBtn").addEventListener("click", () => {
+      const title = document.getElementById("newStopTitle").value.trim();
+      if (!title) return;
+      const day = state.days.find(d => d.id === activeDayId) || state.days[0];
+      day.items.push({
+        time: document.getElementById("newStopTime").value.trim() || "TBD",
+        title,
+        location: document.getElementById("newStopLoc").value.trim() || day.city,
+        details: document.getElementById("newStopNotes").value.trim(),
+        notes: ""
+      });
+      document.getElementById("newStopTime").value = "";
+      document.getElementById("newStopLoc").value = "";
+      document.getElementById("newStopTitle").value = "";
+      document.getElementById("newStopNotes").value = "";
+      saveState();
+      renderDayDetail();
+    });
+
+    // Map & Idea Routes (Keyless OpenStreetMap + Esri Fallback)
+    function initOrRefreshMap() {
+      if (!map) {
+        map = L.map("trip-map", { zoomControl: true }).setView([5.4141, 100.3288], 12);
+        mapLayerGroup = L.layerGroup().addTo(map);
+
+        const osmUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+        const esriUrl = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
+
+        let activeLayer = L.tileLayer(osmUrl, {
+          maxZoom: 19,
+          attribution: "© OpenStreetMap"
+        });
+
+        activeLayer.on("tileerror", () => {
+          tileErrors += 1;
+          if (tileErrors >= 4 && activeLayer._url !== esriUrl) {
+            map.removeLayer(activeLayer);
+            activeLayer = L.tileLayer(esriUrl, {
+              maxZoom: 19,
+              attribution: "© Esri"
+            }).addTo(map);
+            document.getElementById("tileStatusText").textContent = "Esri Fallback Active (Keyless)";
+          }
+        });
+
+        activeLayer.addTo(map);
+
+        map.on("click", (e) => {
+          document.getElementById("pinLat").value = e.latlng.lat.toFixed(4);
+          document.getElementById("pinLng").value = e.latlng.lng.toFixed(4);
+        });
+      }
+
+      map.invalidateSize();
+      renderMapMarkersAndRoute();
+    }
+
+    function haversineKm(a, b) {
+      const R = 6371;
+      const dLat = (b.lat - a.lat) * Math.PI / 180;
+      const dLng = (b.lng - a.lng) * Math.PI / 180;
+      const s1 = Math.sin(
